@@ -1,0 +1,645 @@
+\documentclass[11pt]{article}
+% ---- begin common.tex ----
+% Shared preamble for the notes and the solutions
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.25cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usetikzlibrary{arrows.meta,positioning}
+
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+
+\setlist[enumerate,1]{label=(\alph*),leftmargin=2.2em}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{0pt}
+
+% ---------- theorem-like environments ----------
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcounter{exercise}[section]
+\renewcommand{\theexercise}{\thesection.\arabic{exercise}}
+\newtcolorbox{exbox}{breakable,colback=blue!3,colframe=blue!45!black,boxrule=0.5pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,arc=1.5pt}
+\newenvironment{exercise}[1][]{\refstepcounter{exercise}\begin{exbox}%
+  \textbf{Exercise \theexercise}\if\relax\detokenize{#1}\relax\else\ (#1)\fi\textbf{.}\ }{\end{exbox}}
+
+\newtcolorbox{keybox}[1][]{breakable,colback=yellow!8,colframe=orange!60!black,boxrule=0.5pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,arc=1.5pt,title={#1},fonttitle=\bfseries}
+\newtcolorbox{paperbox}{breakable,colback=gray!7,colframe=gray!60,boxrule=0.4pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,arc=1.5pt}
+
+% ---------- macros ----------
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\newcommand{\T}{\top}
+\newcommand{\Om}{\Omega}
+\newcommand{\tPi}{\tilde{\Pi}}
+\newcommand{\tB}{\tilde{B}}
+\newcommand{\tU}{\tilde{U}}
+\newcommand{\tPsi}{\tilde{\Psi}}
+\newcommand{\tpsi}{\tilde{\psi}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\hf}{\tfrac12}
+\newcommand{\mhf}{-\tfrac12}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\nF}[1]{\lVert #1\rVert_F}
+\newcommand{\nop}[1]{\lVert #1\rVert_{\mathrm{op}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\Sh}{\mathrm{Sharpe}}
+\newcommand{\paper}[1]{\textsf{[paper #1]}}
+
+% ---------- additions for version 2 ----------
+\newtcolorbox{insight}[1][Intuition]{breakable,colback=green!4,colframe=green!40!black,boxrule=0.5pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,arc=1.5pt,title={#1},fonttitle=\bfseries\small}
+\newcommand{\mine}{\textsf{\small[my addition]}}
+\newcommand{\cex}[1]{\textsf{\small[Companion, Ex.~\ref{C-#1}]}}
+\newcommand{\cref}[1]{\ref{C-#1}}
+\newenvironment{solution}{\par\smallskip\noindent\textit{Solution.}\ }{\par\medskip}
+\newcommand{\pt}[1]{\textbf{(#1)}\ }
+
+% ---- end ----
+
+\newtcolorbox{readbox}{breakable,colback=gray!7,colframe=gray!60,boxrule=0.4pt,left=6pt,right=6pt,top=4pt,bottom=4pt,arc=1.5pt}
+\newcommand{\rd}[3]{\begin{readbox}\textbf{Paper:} #1\quad\textbf{Verdict:} #2\quad\textbf{Then do:} #3\end{readbox}}
+\title{\textbf{Basis Immunity: the intuition guide}\\[4pt]
+\large A short companion to F.~Segonne, ``Basis Immunity: Isotropy as a Regularizer
+for Uncertainty'' (arXiv:2511.13334) and to the workbook}
+\author{}\date{No proofs here: the proofs are in the workbook and its solutions.}
+\begin{document}
+\maketitle
+\vspace{-2.5em}
+{\small\tableofcontents}
+
+\section*{How to use this guide}
+\addcontentsline{toc}{section}{How to use this guide}
+For each topic, in this order:
+\begin{enumerate}[label=\arabic*.,leftmargin=1.6em,itemsep=1pt]
+\item read the guide section here (about ten minutes): what the paper does, the
+intuition, what to watch for;
+\item read the paper's sections listed in the grey box;
+\item do the workbook questions listed in the grey box;
+\item check the solutions; each topic there ends with a short debrief.
+\end{enumerate}
+Sections 1--8 match the workbook's topics C1--C8. Misprints in the paper are listed in
+Appendix~\ref{app:mis} and flagged where they matter. Items marked \mine\ are my
+framing or my analysis, not the paper's. All numbers and figures here were computed
+for this guide from the paper's model, not copied from the paper.
+
+\section*{The paper at a glance}
+\addcontentsline{toc}{section}{The paper at a glance}
+
+\textbf{The argument in five sentences.}
+\begin{enumerate}[label=\arabic*.,leftmargin=1.6em,itemsep=1pt]
+\item Whiten returns and signals. A linear trading rule $w=L^\T s$ becomes a matrix $K$
+whose entry $K_{ji}$ is the \emph{stake} on the bet ``whitened signal $j$ $\times$
+whitened return $i$''. These $nm$ bets have unit risk, are uncorrelated, and their
+\emph{edges} are the entries of one matrix, $\tPi=\Om^{\mhf}\Pi\,\Xi^{\mhf}$.
+\item An SVD of $\tPi$ rotates them into $n$ bets with edges
+$\tPsi_1\ge\dots\ge\tPsi_n$ (the \emph{canonical portfolios}) and $nm-n$ bets with no
+edge at all.
+\item Mean--variance stakes in proportion to edge. That is optimal if the edges are
+right; if they are not, it concentrates risk where the edge is most over-estimated.
+\item The remedy is to regularize the \emph{spectrum of stakes} towards flat. Flat
+stakes on the $n$ canonical bets is \emph{Isotropic-Mean} (IM); a penalty on the
+dispersion of stakes gives \emph{Isotropy-Regularized Mean--Variance} (IRMV), which
+runs from IM to mean--variance. The directions (singular vectors) are never touched.
+\item ``Basis immunity'': the singular values of $K$ are the only description of how a
+rule spreads its risk that does not depend on which instruments and which signals one
+chooses to call fundamental.
+\end{enumerate}
+
+\begin{center}
+\begin{tikzpicture}[node distance=5.5mm,
+  blk/.style={draw,rounded corners=2pt,minimum height=8.5mm,minimum width=14mm,font=\small,align=center},
+  gain/.style={blk,fill=orange!22,thick},
+  >={Stealth[length=2mm]}]
+\node (s) {$s$};
+\node[blk,right=of s] (w1) {$\Xi^{\mhf}$\\[-2pt]{\scriptsize whiten}};
+\node[blk,right=of w1] (u) {$\tU_n^\T$\\[-2pt]{\scriptsize rotate}};
+\node[gain,right=of u] (th) {$\frac{\sigma}{\sqrt n}\,\Theta$\\[-2pt]{\scriptsize stakes}};
+\node[blk,right=of th] (b) {$\tB$\\[-2pt]{\scriptsize rotate}};
+\node[blk,right=of b] (w2) {$\Om^{\mhf}$\\[-2pt]{\scriptsize un-whiten}};
+\node[right=of w2] (w) {$w$};
+\draw[->] (s)--(w1); \draw[->] (w1)--(u); \draw[->] (u)--(th); \draw[->] (th)--(b);
+\draw[->] (b)--(w2); \draw[->] (w2)--(w);
+\node[below=1mm of u,font=\scriptsize] {$n$ canonical signals};
+\node[below=1mm of b,font=\scriptsize] {$n$ canonical mixes};
+\end{tikzpicture}
+\end{center}
+\vspace{-2mm}
+Every rule in the paper is this chain, with $\tPi=\tB\,\tPsi_n\tU_n^\T$; only the
+diagonal matrix of stakes $\Theta=\diag(\theta_1,\dots,\theta_n)$ changes:
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+rule & stakes $\theta_k$ & sizing analogy & in-sample Sharpe\\
+\midrule
+mean--variance & $\propto\tPsi_k$ & Kelly-proportional & $\sqrt{\sum_k\tPsi_k^2}$\\
+Isotropic-Mean & $1$ & flat stakes & $\frac1{\sqrt n}\sum_k\tPsi_k$\\
+IRMV$(\tau,\eta)$ & root of a cubic in $\tPsi_k$ & Kelly with a concentration charge & in between\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{What is inherited and what is new.} Inherited: $w\propto\Om^{\mhf}\Xi^{\mhf}s$
+(``eigenrisk parity'', from Agnostic Risk Parity, Benichou et al.\ 2016), canonical
+portfolios (Firoozye, Tan, Zohren), principal portfolios (Kelly, Malamud, Pedersen).
+New: (i) the right isotropic rule when $\Om$ and $\Xi$ do not commute and when there are
+more signals than assets (a polar decomposition); (ii) the identification
+IM $=$ equally weighted canonical portfolios $=$ principal portfolios in isotropic
+bases; (iii) the isotropy penalty and its closed-form, mode-by-mode solution; (iv) a
+trend-following case where mean--variance takes a fragile sector bet that the
+regularizer removes.
+
+\noindent\begin{minipage}{\textwidth}
+\textbf{Reading plan for the paper.}
+\begin{center}\small
+\begin{tabular}{@{}lllp{7.4cm}@{}}
+\toprule
+paper & guide & verdict & what to retain\\
+\midrule
+\S1--2.2 & 1 & skim & $w=\frac1\gamma\Om^{-1}\Pi\,\Xi^{-1}s$ (Eqs.~5--7, 9); a term of order $\Pi^2$ is dropped\\
+\S2.3.1--2.3.3 & 2 & skim & this is whitening; isotropic bases are $\Om^{\mhf}R$; ``Riccati'' is $R=I$\\
+\S2.3.4--2.3.5 & 3 & read & marginal risk per mode; isotropic rule $\Leftrightarrow$ equal singular values of $K$\\
+\S2.3.6 & 4 & read & canonical portfolios, Eq.~18\\
+\S3.1 & 5 & skim & history; the answer is a polar factor (Eq.~30), $=I$ when $\Om,\Xi$ commute\\
+\S3.2 & 5 & read & Eq.~37, the IM allocation (Eqs.~38--40), principal portfolios (Eqs.~41--43)\\
+\S4 & 6 & read closely & penalty and participation ratio, functional (Eq.~53), cubic, regimes, parameters\\
+\S5.1--5.2.4 & 7 & skim & set-up; everything reduces to two eigenmodes\\
+\S5.2.5--5.2.7 & 7 & read & lead--lag, crash exposure, IRMV as a safeguard\\
+\S6 & 8 & skim & the author's caveats\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{minipage}
+
+\clearpage
+%=====================================================================
+\section{The model as a betting problem}\label{g:mv}
+\rd{\S2.1--2.2, Eqs.~1--9.}{skim.}{C1.1--C1.3 (after B21, B22).}
+
+\textbf{What the paper does.} $n$ assets, $m\ge n$ signals, jointly Gaussian; the
+return covariance $\Om$ and signal covariance $\Xi$ are taken as known, and all the
+uncertainty sits in the predictability matrix $\Pi=\E[rs^\T]$. A linear rule $w=L^\T s$
+has mean $\Tr(L\Pi)$ and variance $\Tr(\Xi L\Om L^\T)+\Tr(\Pi L\Pi L)$; the second term
+is dropped. Maximizing mean minus $\frac\gamma2$ variance gives
+$w=\frac1\gamma\Om^{-1}\Pi\,\Xi^{-1}s=\frac1\gamma\Om^{-1}\E[r\mid s]$: Markowitz applied
+to the conditional forecast.
+
+\begin{insight}[Intuition: $nm$ independent unit bets \mine]
+In whitened variables $\tilde s=\Xi^{\mhf}s$, $\tilde r=\Om^{\mhf}r$, the PnL is
+$\sum_{j,i}K_{ji}\,\tilde s_j\tilde r_i$ with $K=\Xi^{\hf}L\,\Om^{\hf}$. Each product
+$\tilde s_j\tilde r_i$ is a bet of unit risk and edge $\tPi_{ij}$, and different bets are
+uncorrelated (to first order). A linear rule is a \emph{table of stakes} on these bets;
+expected PnL is $\sum K_{ji}\tPi_{ij}$, variance $\sum K_{ji}^2$. Mean--variance stakes
+in proportion to edge, $K^\T=\tPi/\gamma$, and its Sharpe ratio is $\nF{\tPi}$:
+Pythagoras over the $nm$ bets, exactly as $|\tilde\mu|$ in your Markowitz notes. The
+edges are correlations, a few percent at most for daily data.
+\end{insight}
+
+\textbf{What is fragile, precisely.} The paper lists the usual weaknesses of
+mean--variance. Be precise about which one it addresses. With $\Om,\Xi$ known, the rule is
+\emph{linear} in the estimate of $\tPi$: an error $E$ becomes $E/\gamma$, no amplification.
+What mean--variance does is inherit the \emph{shape} of the estimated spectrum: a mode
+that looks three times as predictable gets nine times the risk. The paper's concern is
+that these \emph{relative} sizes are what is least reliable.
+
+\textbf{Watch out.} The dropped variance term is at most $\tPsi_1^2$ times the kept one
+(C1.3): negligible for daily data. Misprint 1.
+
+%=====================================================================
+\section{Basis immunity}\label{g:basis}
+\rd{\S2.3.1--2.3.3, Eqs.~10--14.}{skim; the content is short, the notation is heavy.}{C2.1--C2.3 (after B5, B8).}
+
+\textbf{What the paper does.} It re-expresses positions, returns, signals and the rule
+in other bases (portfolios as instruments, combinations of signals as signals); writes
+every rule as ``signals $\to$ forecast $\to$ positions'' (Eqs.~10--13); and defines
+\emph{isotropic bases}, in which the covariance is the identity. These are
+$\Om^{\mhf}R$ for any rotation $R$; the symmetric choice $R=I$ is the ``Riccati basis'',
+Cholesky is another one (Eq.~14).
+
+\begin{insight}[Intuition: why isotropy has to be defined on the singular values of $K$ \mine]
+``Equal weights'', ``equal risk per asset'', ``$w=s$'' all change when you re-express
+the same book in other instruments. On a rates desk: equal risk on outrights is not
+equal risk on curve and fly. Under any change of bases the whitened rule only rotates,
+$K\mapsto R'^\T KR$, so its singular values $k_1\ge\dots\ge k_n$ do not change. They say
+how the variance $\sum k_i^2$ is spread over $n$ orthogonal risk directions, and nothing
+else about that spread survives a change of basis. A basis-free notion of
+``diversified'' must therefore be a statement about $(k_i)$; the most diversified rule has
+them all equal. Mean--variance is basis-free too, with spectrum $k_i=\tPsi_i/\gamma$. The
+paper is about moving between these two spectra.
+\end{insight}
+
+\textbf{Dictionary.} The paper's ``Hilbert spaces $\mathcal H_r,\mathcal H_s$'' are just
+$\R^n,\R^m$ with the covariance inner products. ``Riccati basis'' is what statisticians
+call ZCA (or Mahalanobis) whitening: among all whitenings, the one closest to the
+original variables. Cholesky is Gram--Schmidt: ``asset 1, then asset 2's residual, \dots'',
+the outright-leg / hedge-leg story of your notes.
+
+%=====================================================================
+\section{Isotropic rules}\label{g:iso}
+\rd{\S2.3.4--2.3.5.}{read.}{C3.1--C3.3.}
+
+\textbf{What the paper does.} It splits the variance of a rule over pairs (signal
+eigenmode, return eigenmode), defines the marginal risk carried by each direction, and
+characterizes the rules that give every direction the same risk: in whitened
+coordinates, scaled orthogonal matrices ($m=n$) or scaled partial isometries ($m>n$).
+This is ``eigenrisk parity''.
+
+\begin{insight}[Intuition: what an isotropic book looks like]
+Isotropic means: all singular values of $K$ equal, equivalently the covariance of the
+positions through time is proportional to $\Om^{-1}$. In units of risk, the cloud of
+positions is a sphere: the book explores every risk direction equally, holding large
+notional in quiet combinations and small notional in volatile ones, each contributing
+$\sigma^2/n$. A rule with unequal singular values is an ellipsoid, and its PnL is
+dominated by the long axes. On a live book: estimate the covariance of your
+positions and compare it with $\Om^{-1}$.
+\end{insight}
+
+\textbf{Watch out.} The paper states the characterization as if equal marginal risks in
+\emph{one} pair of bases were enough. It is not (C3.3): the condition must hold in
+\emph{every} isotropic basis. With $m>n$ the signal side cannot be isotropic: the rule uses
+$n$ whitened signal directions equally and ignores the other $m-n$. Misprints 2, 3.
+
+%=====================================================================
+\section{Canonical portfolios}\label{g:canon}
+\rd{\S2.3.6, Eqs.~15--18.}{read.}{C4.1--C4.3.}
+
+\textbf{What the paper does.} SVD of the normalized predictability matrix,
+$\tPi=\sum_k\tPsi_k\tilde b_k\tilde u_k^\T$. Canonical portfolio $k$ holds the fixed
+portfolio $\Om^{\mhf}\tilde b_k$ in proportion to the scalar signal $\tilde u_k^\T\Xi^{\mhf}s$.
+Eq.~18: mean--variance $=\frac1\gamma\sum_k\tPsi_k\times$ (canonical portfolio $k$).
+
+\begin{insight}[Intuition: the problem becomes one-dimensional per mode]
+The $nm$ unit bets collapse to $n$ uncorrelated single-factor timing strategies with
+Sharpe ratios $\tPsi_1,\dots,\tPsi_n$; everything else has no edge. A rule that respects
+this structure is a vector of $n$ stakes $a_k$, and
+\[
+\Sh(a)=\frac{\sum_ka_k\tPsi_k}{\sqrt{\sum_ka_k^2}}=\lVert\tPsi\rVert\cos\angle(a,\tPsi),
+\]
+the Sharpe-as-cosine of your notes. Mean--variance points $a$ at $\tPsi$; any other rule
+pays $1-\cos$ of the angle. In communications this is diversity combining:
+mean--variance is \emph{maximal-ratio combining}, equal stakes is \emph{equal-gain
+combining}, the choice made when channel-quality estimates are poor. In regression
+terms, $\tPsi_k^2$ is the $R^2$ of the $k$-th canonical regression: mean--variance
+allocates risk in proportion to $R^2$.
+\end{insight}
+
+\textbf{Remember.} The pair (canonical signal $k$, canonical mix $k$) is the $k$-th pair
+of classical canonical correlation analysis: the most correlated combinations of
+signals and returns. Squared Sharpe ratios add: $\Sh_{\rm MV}^2=\sum_k\tPsi_k^2$.
+Misprint 4.
+
+%=====================================================================
+\section{Pure isotropy: the polar factor, Isotropic-Mean, principal portfolios}\label{g:pure}
+\rd{\S3.1 (skim), \S3.2 (read), Eqs.~20--43.}{as stated.}{C5.1--C5.5.}
+
+\textbf{What the paper does.} Section 3 asks: among isotropic rules, which one? In every
+setting the answer is the same object, the \emph{polar factor} $Q_A=(AA^\T)^{\mhf}A$ of the
+relevant matrix: $A$ with all its singular values replaced by $1$. One signal per
+asset (\S3.1): $A=\Om^{\mhf}\Xi^{\hf}$, and three earlier constructions are shown to agree
+(Eq.~30). More signals than assets (\S3.2.1--3.2.2): compress the signals to $n$
+forecasts, then proceed as before (Eqs.~34, 37). With the regression forecast,
+$A=\tPi$ and the answer is Isotropic-Mean, the equally weighted sum of canonical
+portfolios (Eqs.~38--40). Principal portfolios, which cap worst-case risk instead of
+variance, give the same allocation when anchored in isotropic bases (Eqs.~41--43).
+
+\begin{insight}[Intuition: IM is ``z-score the forecast, then size'']
+With one asset, mean--variance holds $f/\sigma_r^2$ where $f=\E[r\mid s]$; the size is
+proportional to the believed correlation, since $\sigma_f=|\rho|\sigma_r$. IM holds
+$f/(\sigma_r\sigma_f)$: the z-scored forecast divided by volatility. The correlation has
+cancelled. That is how most desks size: standardize each forecast, then scale by risk.
+The paper's contribution is the matrix version, valid when forecasts are correlated with
+each other and with returns in different ways: mean--variance divides the forecast by
+$\Om$, IM divides it by the matrix geometric mean of $\Om$ and the covariance of the
+forecast \mine. The price is visible in the same formula: how \emph{much} each mode
+explains is thrown away.
+\end{insight}
+
+\textbf{Why principal portfolios agree.} IM imposes equal singular values and aligns the
+directions. The principal-portfolio problem only caps the \emph{largest} singular value,
+but expected PnL increases with each of them, so the optimum fills them all up to the
+cap. A cap on worst-case risk, measured isotropically, forces a flat spectrum.
+
+\textbf{When the old rule was already right.} Eigenrisk parity,
+$w\propto\Om^{\mhf}\Xi^{\mhf}s$, is optimal exactly when $\Om$ and $\Xi$ commute (share
+eigenvectors). That includes Agnostic Risk Parity's assumption
+$\Xi=\varphi\Om+(1-\varphi)I$. Otherwise the correction is a rotation, usually small; for
+the paper's three-asset example, by my computation:
+\begin{center}\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+$\rho$ & 0.1 & 0.3 & 0.5 & 0.7 & 0.9 & 0.99\\
+\midrule
+rotation angle & $0.07^\circ$ & $0.70^\circ$ & $2.2^\circ$ & $5.6^\circ$ & $14.3^\circ$ & $26.9^\circ$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{keybox}[Two opposite failure modes \mine]
+\textbf{Mean--variance fails by concentration.} A mode whose edge is over-estimated by a
+factor $c$ gets $c^2$ times its proper risk; nothing in the method bounds the loss if
+that mode is wrong.\\[2pt]
+\textbf{Isotropic-Mean fails by dilution.} Every mode gets $\sigma^2/n$ of risk,
+including modes with no edge. If only $k$ of $n$ modes carry edge,
+$\Sh_{\rm IM}=\sqrt{k/n}\,\Sh_{\rm MV}$. The loss is bounded, but certain.\\[2pt]
+IM is the max--min rule when the directions are right but only the total edge is
+known. Which failure to fear depends on how the estimate of $\tPi$ can be wrong
+(Section~\ref{g:beyond}).
+\end{keybox}
+
+\textbf{Watch out.} Misprints 5--8; in particular a missing transpose in Eqs.~27--28
+(taken literally it gives the wrong rotation; Eq.~30 is right) and the scale of the
+principal-portfolio constraint.
+
+%=====================================================================
+\section{Isotropy-Regularized Mean--Variance}\label{g:irmv}
+\rd{\S4, Eqs.~44--63.}{read closely: this is the paper's main contribution.}{C6.1--C6.4 (after A8, A10).}
+
+\textbf{What the paper does.} Maximize expected PnL subject to a variance cap and an
+\emph{isotropy} cap $\frac1n\nF{TT^\T-\eta I}^2\le2\tau$, where $T$ is the rule in whitened
+coordinates scaled to the risk target. The first-order conditions decouple: the solution
+keeps the canonical directions and puts stake $\theta_i$ on mode $i$, the positive root
+of one cubic per mode (\S4.2). Special cases (\S4.3): $\tau$ large gives mean--variance,
+$\tau=0$ gives IM. Guidance (\S4.4--4.5): default $\tau=\eta=1$.
+
+\textbf{Why a quartic penalty.} A quadratic penalty in $T$ is the variance again: it only
+rescales the rule and leaves its shape and Sharpe ratio unchanged. To see the
+\emph{dispersion} of the singular values you need fourth powers; $\nF{TT^\T-\eta I}^2$ is
+the simplest smooth, basis-free choice, and it is minimized exactly by isotropic rules.
+
+\begin{insight}[Intuition: $\tau$ is a floor on the number of bets]
+$\theta_i^2/n$ is the share of risk in mode $i$, and $n\,\mathrm{PR}$ (participation ratio)
+is the inverse Herfindahl index of these shares: the effective number of bets. At full
+risk and $\eta=1$ the isotropy cap is exactly
+\[
+\mathrm{PR}\ \ge\ \frac1{1+2\tau}.
+\]
+$\tau=1$ demands at least a third of the modes' worth of diversification; $\tau=\frac14$,
+two thirds; $\tau=0$, all of them. It also caps the top mode's risk share at
+$(1+\sqrt{2\tau(n-1)})/n$. Choose $\tau$ on this scale, not by default.
+\end{insight}
+
+\begin{insight}[Intuition: Kelly with a concentration charge]
+The cubic reads $\theta_i=c_i/\gamma_{\rm eff}(\theta_i)$ with
+$\gamma_{\rm eff}(\theta)=\gamma+\lambda(\theta^2-\eta)$ and $c_i=\sqrt n\,\tPsi_i$.
+Mean--variance has one risk aversion for all modes. IRMV gives each mode its own, rising
+with the risk the mode already carries: strong modes compressed, weak modes lifted,
+ranking and directions kept. The elasticity of stake to edge is $1$ for mean--variance,
+about $\frac13$ when the penalty dominates (stakes grow like the cube root of the edge),
+and $0$ for IM.
+\end{insight}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.58\textwidth,height=5.2cm,xlabel={canonical mode $k$},ylabel={stake $\theta_k$},
+ xtick={1,...,10},ymin=0,ymax=2.5,legend style={font=\scriptsize,at={(1.04,0.5)},anchor=west,cells={anchor=west}},
+ tick label style={font=\scriptsize},label style={font=\small},grid=major,grid style={gray!20}]
+\addplot[black,thick,mark=*,mark size=1.3pt] coordinates {(1,2.259)(2,1.581)(3,1.107)(4,0.775)(5,0.542)(6,0.380)(7,0.266)(8,0.186)(9,0.130)(10,0.091)};
+\addplot[blue,thick,mark=square*,mark size=1.2pt] coordinates {(1,2.129)(2,1.611)(3,1.187)(4,0.857)(5,0.610)(6,0.431)(7,0.303)(8,0.212)(9,0.149)(10,0.104)};
+\addplot[orange!85!black,thick,mark=triangle*,mark size=1.5pt] coordinates {(1,1.564)(2,1.382)(3,1.219)(4,1.074)(5,0.944)(6,0.828)(7,0.723)(8,0.628)(9,0.542)(10,0.464)};
+\addplot[red!70!black,thick,mark=diamond*,mark size=1.5pt] coordinates {(1,1.289)(2,1.186)(3,1.100)(4,1.028)(5,0.969)(6,0.922)(7,0.884)(8,0.855)(9,0.833)(10,0.817)};
+\addplot[gray,thick,dashed] coordinates {(1,1)(10,1)};
+\legend{{MV\ \ ($0.29$; $2.22$)},{IRMV $\tau=1$\ \ ($0.33$; $2.22$)},{IRMV $\tau=0.25$\ \ ($0.67$; $2.03$)},{IRMV $\tau=0.05$\ \ ($0.91$; $1.83$)},{IM\ \ ($1.00$; $1.63$)}}
+\end{axis}
+\end{tikzpicture}
+\caption{Stakes on ten canonical modes for the spectrum $\tPsi_k=0.10\times0.7^{k-1}$
+($\eta=1$). In brackets: participation ratio; annualized in-sample Sharpe ratio. The
+default $\tau=1$ barely moves mean--variance here, whose participation ratio ($0.29$) is
+already close to the floor $\frac13$.}
+\end{figure}
+
+\textbf{The role of $\eta$.} It is the risk level at which isotropy is demanded. With
+$\eta=1$ the rule always runs at full risk and $\tau$ alone sets the shape. With $\eta<1$
+and small $\tau$ the rule may de-risk: read it as ``when the signal set is too
+concentrated to diversify, run less risk''.
+
+\textbf{A worked spectrum to remember.} One strong mode among ten, $\tau=\eta=1$, and
+mean--variance too concentrated: both caps bind and the stakes are
+$\theta=(2.29,\,0.73)$ \emph{whatever the edges}, i.e.\ 52\% of the risk in the top mode.
+
+\textbf{Watch out.} Misprints 9--12 (a $\sigma$ that should be $\sigma^2$, the $\arccos$
+formula valid only for small arguments, a missing square root in the summary table).
+The paper finds stationary points; that they are global maxima follows from von
+Neumann's trace inequality plus concavity in $x_i=\theta_i^2$ (workbook C6.2 and
+solutions).
+
+%=====================================================================
+\section{The case study: sector trend-following}\label{g:tf}
+\rd{\S5.1--5.2.4 (skim), \S5.2.5--5.2.7 (read), Eqs.~64--73.}{as stated.}{C7.1--C7.3 (after B9).}
+
+\textbf{What the paper does.} $n$ correlated assets whose returns are a slow trend plus
+noise, traded on exponential moving averages. With equal correlations ($\rho_\epsilon$
+for noise, $\rho_\xi$ for trend innovations) every matrix has two eigenmodes: the
+\emph{market} (sector) mode and $n-1$ \emph{idiosyncratic} modes. All rules are compared
+through the \emph{lead--lag ratio} and the exposure to a sector-wide crash.
+
+\begin{insight}[Intuition: three matrices, two ingredients]
+Only trends are predictable, so $\Pi$ is a multiple of the \emph{trend} covariance.
+Daily returns are almost pure noise, so $\Om\approx$ noise covariance. The signal averages
+noise away and accumulates trend, so $\Xi$ is about half noise, half trend. Whenever noise
+and trend have different correlation structures, $\tPi$ has a non-flat spectrum, and the
+canonical correlation of a direction increases with its \emph{trend-to-noise ratio}.
+Mean--variance stakes most on the direction where trends are large relative to noise.
+\end{insight}
+
+\begin{insight}[Intuition: lead--lag is time-series versus cross-sectional momentum]
+Rules have the form $w=\ell_2(s+x\,\bar s\,\one)$, $\bar s$ the average signal.
+$x=0$: each asset on its own trend. $x=-1$: each asset relative to the sector average, a
+cross-sectional book with no sector exposure. $-1<x<0$: a partly beta-hedged trend book.
+$x>0$: the sector bet levered up. The loss in a sector-wide crash is proportional to the
+sector loading, so crash exposure and concentration on the market mode are the same
+number.
+\end{insight}
+
+\textbf{The numbers} ($n=10$, the paper's parameters, IRMV with $\tau=\eta=1$; exact
+in-sample annualized Sharpe; ``mkt'' is the share of variance in the market mode; computed
+for this guide):
+\begin{center}\small
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+$(\rho_\epsilon,\rho_\xi)$;\ $(\tPsi_1,\tPsi_2)$ & rule & lead--lag $x$ & Sharpe & mkt & crash vs IM\\
+\midrule
+$(0.25,\,0.75)$ & naive TF & $0.00$ & $1.69$ & $84\%$ & $2.90$\\
+$(0.090,\,0.020)$ & IM & $-0.86$ & $1.37$ & $10\%$ & $1.00$\\
+ & MV & $-0.36$ & $1.72$ & $69\%$ & $2.62$\\
+ & IRMV & $-0.55$ & $1.70$ & $52\%$ & $2.29$\\
+\midrule
+$(0.05,\,0.80)$ & naive TF & $0.00$ & $2.23$ & $60\%$ & $2.45$\\
+$(0.150,\,0.013)$ & IM & $-0.73$ & $1.36$ & $10\%$ & $1.00$\\
+ & MV & $+2.05$ & $2.44$ & $93\%$ & $3.05$\\
+ & IRMV & $-0.14$ & $2.15$ & $52\%$ & $2.29$\\
+\midrule
+$(0.30,\,0.30)$ & naive TF & $0.00$ & $1.84$ & $76\%$ & $2.75$\\
+$(0.049,\,0.049)$ & IM $=$ MV $=$ IRMV & $-0.81$ & $2.48$ & $10\%$ & $1.00$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{How to read it as a desk.}
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+\item Naive trend-following on a sector is essentially one bet: 60--95\% of its variance
+is the sector mode. The first-order gain is from decorrelating at all.
+\item IM is a relative-value trend book with a tenth of its risk in the sector.
+\item Mean--variance swings with the correlation gap: in row 2 it levers the sector bet
+($x=+2.05$, 93\% of risk). This is what the paper calls a fallacy of mean--variance.
+\item IRMV at the default caps the sector at 52\% in both rows 1 and 2, and does nothing
+when mean--variance is already diversified (row 3): a guard-rail, not a new strategy.
+\item With equal correlations (row 3) the right rule removes most of the sector average
+($x=-0.81$) and recovers the full $\sqrt n$ diversification.
+\end{itemize}
+
+\begin{insight}[Why the sector bet is fragile \mine]
+The sector looks very predictable when noise is uncorrelated across assets, because
+averaging kills noise but not trend. A little common noise undoes it ($\rho_\epsilon=0.05$
+multiplies the sector's noise variance by $1.45$ for $n=10$), and a crash is a
+common-noise event. The gap $\rho_\xi-\rho_\epsilon$ is also hard to measure: return
+correlations reveal $\rho_\epsilon$, while $\rho_\xi$ must be inferred from signals. If
+the sector's edge in row 1 is not what the model says:
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+true edge of the sector mode & MV & IRMV & IM\\
+\midrule
+as estimated & $1.72$ & $1.70$ & $1.37$\\
+half & $1.13$ & $1.18$ & $1.14$\\
+zero & $0.54$ & $0.66$ & $0.91$\\
+reversed, at half size & $-0.05$ & $0.15$ & $0.69$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Mean--variance is ahead only if the sector edge is at least about half what was
+estimated.
+\end{insight}
+
+\textbf{Watch out.} Misprints 13--16, including interchanged correlations in the
+statement of when the lead--lag turns positive (\S5.2.5) and an approximate crash ratio
+that assumes a regime the paper's own parameters are not in (\S5.2.6). The paper's
+conclusions are carried by figures; I could only read their description in the text.
+
+%=====================================================================
+\section{Beyond the paper: when is isotropy the right regularizer? \mine}\label{g:beyond}
+\rd{\S4.5 and \S6 for the author's caveats; the rest is not in the paper.}{---}{C8.1--C8.3 (after B16--B20).}
+
+\textbf{Which uncertainty calls for which spectrum.} Make mean--variance robust to an
+adversarial error $\Delta$ in $\tPi$ within a ball of radius $\varepsilon$. The shape of the
+ball decides the answer; the directions are kept in all three cases:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+uncertainty set & stakes & effect on the spectrum\\
+\midrule
+Frobenius ball (diffuse error) & $\propto\tPsi_i$ & none: only de-lever\\
+operator-norm ball (every mode off by $\varepsilon$) & $\propto(\tPsi_i-\varepsilon)_+$ & drop weak modes\\
+nuclear-norm ball (a few modes badly off) & $\propto\min(\tPsi_i,\gamma\kappa)$ & clip strong modes; IM in the limit\\
+\bottomrule
+\end{tabular}
+\end{center}
+A flat spectrum is the robust answer to \emph{low-rank, structural} error: a spurious
+factor, or one that has vanished or reversed. That is the sector mode of Section 7.
+
+\textbf{How noisy is an estimated $\tPi$?} With $n=m=10$ and ten years of daily data, the
+top sample canonical correlation of pure noise is about $(\sqrt n+\sqrt m)/\sqrt T\approx0.13$,
+and a true mode is detectable only above $(nm)^{1/4}/\sqrt T\approx0.063$. The trend model's
+canonical correlations are $0.02$--$0.15$. In a simulation of rules built from a noisy
+$\tPi$ (annualized out-of-sample Sharpe, 300 draws, $T=2500$):
+\begin{center}\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+true spectrum & oracle MV & MV & IM & IRMV$(1,1)$ & IM on top-$k$\\
+\midrule
+flat, $0.04\times10$ & 2.01 & 1.08 & 1.03 & 1.08 & 0.49\\
+two-level, $(0.09,\,0.02\times9)$ & 1.72 & 0.81 & 0.59 & 0.81 & 0.75\\
+decaying, $0.10\times0.7^{k-1}$ & 2.22 & 1.27 & 0.94 & 1.27 & 1.00\\
+one mode, $(0.10,\,0\times9)$ & 1.59 & 0.72 & 0.40 & 0.72 & 0.99\\
+\bottomrule
+\end{tabular}
+\end{center}
+Against pure sampling noise isotropy does not help: plain mean--variance on the noisy
+matrix wins unless the truth is flat, IM pays full dilution, and IRMV at the default is
+almost inert. Rank selection helps when the signal is genuinely low-rank.
+
+\textbf{Conclusion.} Isotropy is \emph{model-risk insurance}, not a de-noiser. Use it where
+you fear the relative strength of a dominant mode is wrong for structural reasons; handle
+sampling noise separately (parametrize $\Pi$, select the rank, shrink singular values).
+
+\textbf{Costs and solvers.} Quadratic trading costs proportional to risk fit exactly:
+replace $\Xi$ by $\Xi+\frac c\gamma D$, $D$ the covariance of signal changes. For a general
+convex optimizer, work in the whitened variable $T$ and use a spectral cap
+$\sigma_{\max}(T)\le\kappa$ (convex; $\kappa=1$ is IM) or the lifted form of the paper's
+penalty, $\begin{psmallmatrix}M&T\\T^\T&I\end{psmallmatrix}\succeq0$, $\nF M^2\le n(1+2\tau)$.
+
+\textbf{If you implement it.} Clean $\Om,\Xi$ first; compare the singular values of
+$\hat{\tPi}$ with the noise edge; compute the participation ratio (IRMV with $\eta=1$ acts only
+below $1/(1+2\tau)$); choose $\tau$ from a floor on effective bets; stress the top mode
+(zero, reversed); monitor each mode's risk share and $\E[ww^\T]$ against $\Om^{-1}$.
+
+%=====================================================================
+\appendix
+\section{Misprints in the paper}\label{app:mis}
+Places where the printed formula (version~1) differs from what can be proved. Some may
+come from text extraction; check against your copy.
+{\small
+\begin{enumerate}[label=\arabic*.,leftmargin=2em,itemsep=1pt]
+\item \S2.1: $M$ is said to be $n\times m$; $z=M^\T s\in\R^n$ needs $m\times n$.
+\item \S2.3.4: the second variance term is printed $\Tr(\Pi LHL)$; it is $\Tr(\Pi L\Pi L)$. Index slip in the marginal risk of a signal mode.
+\item \S2.3.5: ``equal marginal risks $\Rightarrow$ scaled orthogonal'' needs ``in every isotropic basis''.
+\item \S2.3.6: the Sharpe ratio is said to be bounded by $n$; the bound is $\sqrt n$.
+\item Eq.~25: $R=R_{\hat b}R_{\hat u}^\T$ (subscript misprint).
+\item Eqs.~27--28: printed $\nF{RA-I}$ and $\Tr(RA)$; a transpose is missing ($\nF{R^\T A-I}$, $\Tr(R^\T A)$). Eq.~30, $R^\star=\hat B\hat U^\T$, is correct.
+\item \S3.1.3: the $(3,3)$ entry of the example $\Om$ reads $0$; it must be $1$.
+\item Eqs.~41--43: the constraint is written $\norm L\le\sigma$ but the solution carries $\sigma/\sqrt n$; consistent if the operator-norm cap is $\sigma/\sqrt n$.
+\item \S4.1: ``$\sigma=\Tr(\Om L\Xi L^\T)$'' should be $\sigma^2$.
+\item Eq.~61: the $\arccos$ root holds when its argument $q\le1$; for $q>1$ use $\theta=2\sqrt{\eta/3}\cosh\big(\frac13\operatorname{arccosh}q\big)$.
+\item \S4.4: at $\tau=1/(2\tpsi)$ the top modes get $1/\sqrt{\tpsi}$, not $\sqrt{\tpsi}$.
+\item Summary table of \S4: the general Sharpe ratio is $\sum\theta_i\tPsi_i/\sqrt{\sum\theta_i^2}$ (square root missing).
+\item Eq.~70: both matrices are printed $\Om_\epsilon$; the second is $\Om_\xi$.
+\item \S5.2.3: in the exact mean--variance eigenvalues $\pi_i/(\omega_i\xi_i+\pi_i^2)$ the numerator is the eigenvalue of $\Pi$.
+\item \S5.2.5: positive lead--lag ``when $\rho_\xi\approx0$ and $\rho_\epsilon>0$''; the symbols are interchanged.
+\item \S5.2.6: the approximate crash ratio is printed $\sqrt{\rho_\xi/(1-\rho_\xi)}\,(1-\rho_\epsilon)/\rho_\epsilon$; the derivation gives \[\sqrt{\rho_\xi(1-\rho_\epsilon)/((1-\rho_\xi)\rho_\epsilon)},\] assuming $c_\Xi\beta_0^2\gg1$, while the paper's parameters give about $1$.
+\end{enumerate}}
+
+\section{Dictionary: paper to workbook}
+\begin{center}\small
+\begin{tabular}{@{}lp{11cm}@{}}
+\toprule
+$\mathcal H_r$, $\mathcal H_s$ & $\R^n$, $\R^m$ with the inner products $w^\T\Om w'$, $s^\T\Xi s'$\\
+Riccati bases $b$, $u$ & $\Om^{\mhf}$, $\Xi^{\mhf}$: symmetric (ZCA) whitening\\
+isotropic bases $\hat b$, $\hat u$ & $\Om^{\mhf}R_{\hat b}$, $\Xi^{\mhf}R_{\hat u}$: any whitening\\
+$L_{ub}$ & $K=\Xi^{\hf}L\Om^{\hf}$, the table of stakes; $T=\frac{\sqrt n}{\sigma}K^\T$ in \S4\\
+$\tPi$, $\tB$, $\tPsi$, $\tU$ & normalized predictability and its SVD; $\tPsi_k$ the canonical correlations\\
+$c_i$, $\theta_i$ & $\sqrt n\,\tPsi_i$; stake on canonical mode $i$\\
+$\tpsi$ & participation ratio of the canonical spectrum\\
+eigenrisk parity & equal risk on all eigen-directions $=$ all singular values of $K$ equal\\
+lead--lag ratio $x$ & $\ell_1/\ell_2-1$: sector loading relative to relative-value loading\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{document}

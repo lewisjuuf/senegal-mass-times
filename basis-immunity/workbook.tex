@@ -1,0 +1,1113 @@
+\documentclass[11pt]{article}
+% ---- begin common.tex ----
+% Shared preamble for the notes and the solutions
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.25cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usetikzlibrary{arrows.meta,positioning}
+
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+
+\setlist[enumerate,1]{label=(\alph*),leftmargin=2.2em}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{0pt}
+
+% ---------- theorem-like environments ----------
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcounter{exercise}[section]
+\renewcommand{\theexercise}{\thesection.\arabic{exercise}}
+\newtcolorbox{exbox}{breakable,colback=blue!3,colframe=blue!45!black,boxrule=0.5pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,arc=1.5pt}
+\newenvironment{exercise}[1][]{\refstepcounter{exercise}\begin{exbox}%
+  \textbf{Exercise \theexercise}\if\relax\detokenize{#1}\relax\else\ (#1)\fi\textbf{.}\ }{\end{exbox}}
+
+\newtcolorbox{keybox}[1][]{breakable,colback=yellow!8,colframe=orange!60!black,boxrule=0.5pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,arc=1.5pt,title={#1},fonttitle=\bfseries}
+\newtcolorbox{paperbox}{breakable,colback=gray!7,colframe=gray!60,boxrule=0.4pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,arc=1.5pt}
+
+% ---------- macros ----------
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\newcommand{\T}{\top}
+\newcommand{\Om}{\Omega}
+\newcommand{\tPi}{\tilde{\Pi}}
+\newcommand{\tB}{\tilde{B}}
+\newcommand{\tU}{\tilde{U}}
+\newcommand{\tPsi}{\tilde{\Psi}}
+\newcommand{\tpsi}{\tilde{\psi}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\hf}{\tfrac12}
+\newcommand{\mhf}{-\tfrac12}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\nF}[1]{\lVert #1\rVert_F}
+\newcommand{\nop}[1]{\lVert #1\rVert_{\mathrm{op}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\Sh}{\mathrm{Sharpe}}
+\newcommand{\paper}[1]{\textsf{[paper #1]}}
+
+% ---------- additions for version 2 ----------
+\newtcolorbox{insight}[1][Intuition]{breakable,colback=green!4,colframe=green!40!black,boxrule=0.5pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,arc=1.5pt,title={#1},fonttitle=\bfseries\small}
+\newcommand{\mine}{\textsf{\small[my addition]}}
+\newcommand{\cex}[1]{\textsf{\small[Companion, Ex.~\ref{C-#1}]}}
+\newcommand{\cref}[1]{\ref{C-#1}}
+\newenvironment{solution}{\par\smallskip\noindent\textit{Solution.}\ }{\par\medskip}
+\newcommand{\pt}[1]{\textbf{(#1)}\ }
+
+% ---- end ----
+
+\renewcommand{\thesection}{R\arabic{section}}
+\makeatletter\renewcommand*\l@section[2]{\addpenalty{-300}\vskip 0.6em\@dottedtocline{1}{0em}{2.6em}{\bfseries #1}{\bfseries #2}}\renewcommand*\l@subsection{\@dottedtocline{2}{2.6em}{3.2em}}\makeatother
+\newcommand{\qbox}[3]{\begin{exbox}\textbf{#1.\ #2}\label{q:#1}\par\smallskip #3\end{exbox}}
+
+\title{\textbf{Workbook: Markowitz and ``Basis Immunity''}\\[4pt]
+\large Matrix calculus, Markowitz, and F.~Segonne's paper (arXiv:2511.13334)}
+\author{}\date{Questions only. Hints are at the end; solutions are in \texttt{workbook\_solutions.pdf}.}
+\begin{document}\maketitle\vspace{-2em}
+{\small\tableofcontents}
+\section*{How to use this workbook}
+\addcontentsline{toc}{section}{How to use this workbook}
+\begin{itemize}[leftmargin=1.5em]
+\item \textbf{Order.} Part~0 is a recap of what we established in the sessions (read it
+first). Part~A finishes matrix calculus, Part~B covers Markowitz, Part~C works through the
+paper. Within each part, questions build on earlier ones; prerequisites are stated.
+\item \textbf{Part C, the guide and the paper.} For each topic of Part~C: read the
+matching section of the short \emph{intuition guide} (\texttt{guide\_short.pdf}), then the
+paper's sections listed in the grey box (arXiv:2511.13334, version~1), then do the
+questions. The guide's Appendix~A lists the misprints in the paper; where a result or a
+framing is mine rather than the paper's, the question says so. In the solutions, each
+topic ends with a short debrief.
+\item \textbf{Hints} are collected at the very end, so you do not see them while working.
+\textbf{Solutions} are in a separate file.
+\item \textbf{When stuck}, come back to the chat with the question ID (e.g.\ ``B16(c)'') and
+what you have tried.
+\end{itemize}
+Conventions: $\mu$ expected excess returns, $\Om$ symmetric positive definite, $w$ risk
+positions with no budget constraint unless stated; $\ip AB=\Tr(A^\T B)$; $\Om^{\pm\hf}$ the
+symmetric square roots; $S(w)=\mu^\T w/\sqrt{w^\T\Om w}$.
+
+\clearpage
+\section*{Part 0. Recap of the sessions}
+\addcontentsline{toc}{section}{Part 0. Recap of the sessions}
+% ---- begin recap_body.tex ----
+\section{Derivatives: what a gradient really is}
+
+\subsection{The derivative is a linear map}
+
+Let $f:V\to\R$ where $V$ is $\R^n$, $\R^{m\times n}$, or any finite-dimensional real
+vector space. The fundamental object is the \emph{derivative} (French:
+\emph{diff\'erentielle}) $Df(w)$, the linear map such that
+\[
+f(w+h)=f(w)+Df(w)[h]+o(\norm h).
+\]
+It takes a direction $h$ and returns the first-order change of $f$. This definition
+uses no coordinates and does not care about the shape of $w$.
+
+The remainder is $o(\norm h)$, i.e.\ small compared with $\norm h$; writing
+$o(\norm h^2)$ would be a much stronger, second-order claim.
+
+\subsection{The gradient represents the derivative through an inner product}
+
+Fix an inner product $\ip\cdot\cdot$ on $V$. Every linear map $V\to\R$ is of the form
+$h\mapsto\ip gh$ for a unique $g\in V$ (Riesz representation in finite dimension). The
+\emph{gradient} is that $g$:
+\[
+Df(w)[h]=\ip{\nabla f(w)}{h}.
+\]
+
+\begin{keybox}[The recipe (no index sums)]
+Expand $f(w+h)$; keep the terms linear in $h$; rewrite them as $\ip gh$. Then $g$ is
+the gradient. Sanity check: the gradient has the same shape as the variable.
+\end{keybox}
+
+Two consequences:
+\begin{itemize}[leftmargin=1.5em]
+\item The derivative is intrinsic; the gradient depends on the chosen inner product.
+\item For matrices the standard inner product is $\ip AB=\Tr(A^\T B)=\sum_{ij}A_{ij}B_{ij}$,
+so the gradient $G$ of $f(X)$ is defined by $Df(X)[H]=\Tr(G^\T H)$. This is why traces
+appear everywhere in matrix calculus: they are the dot product.
+\end{itemize}
+
+\subsection{First example: a quadratic form}
+
+\begin{proposition}\label{prop:quad}
+For $f(w)=w^\T\Om w$ with $\Om\in\R^{n\times n}$ (not necessarily symmetric) and the
+Euclidean inner product, $\nabla f(w)=(\Om+\Om^\T)w$. If $\Om$ is symmetric this is
+$2\Om w$.
+\end{proposition}
+\begin{proof}
+$(w+h)^\T\Om(w+h)=w^\T\Om w+w^\T\Om h+h^\T\Om w+h^\T\Om h$. The terms linear in $h$ are
+$w^\T\Om h+h^\T\Om w$. A $1\times1$ matrix equals its transpose, so
+$h^\T\Om w=(h^\T\Om w)^\T=w^\T\Om^\T h$. Hence the linear part is
+$(w^\T\Om+w^\T\Om^\T)h=\big((\Om+\Om^\T)w\big)^\T h$.
+\end{proof}
+
+\begin{example}
+$\Om=\begin{psmallmatrix}0&1\\0&0\end{psmallmatrix}$ gives $f(w)=w_1w_2$ and
+$\nabla f=(w_2,w_1)$, while $2\Om w=(2w_2,0)$. The formula $2\Om w$ silently assumes
+symmetry.
+\end{example}
+
+\subsection{The same function, another inner product}
+
+\begin{proposition}\label{prop:riskgrad}
+Let $\Om$ be symmetric positive definite and use the \emph{risk inner product}
+$\ip ab_\Om=a^\T\Om b$. For $f(w)=\mu^\T w$,
+\[
+\nabla_\Om f=\Om^{-1}\mu .
+\]
+\end{proposition}
+\begin{proof}
+The linear part of $f(w+h)$ is $\mu^\T h=\mu^\T\Om^{-1}\Om h=(\Om^{-1}\mu)^\T\Om h=\ip{\Om^{-1}\mu}{h}_\Om$,
+using that $\Om^{-1}$ is symmetric. (Note: the answer is the column vector
+$\Om^{-1}\mu$, not the row vector $\mu^\T\Om^{-1}$.)
+\end{proof}
+
+\subsection{Product rule for matrices}
+
+For $f(A)=A^2$: $(A+dA)^2=A^2+A\,dA+dA\,A+dA^2$, so $f'(A)[dA]=A\,dA+dA\,A$. This equals
+$2A\,dA$ only when $A$ and $dA$ commute. Example: $A=\begin{psmallmatrix}1&0\\1&1\end{psmallmatrix}$,
+$dA=\begin{psmallmatrix}1&2\\1&0\end{psmallmatrix}$ give $A\,dA=\begin{psmallmatrix}1&2\\2&2\end{psmallmatrix}$ and
+$dA\,A=\begin{psmallmatrix}3&2\\1&0\end{psmallmatrix}$. In general $d(AB)=dA\,B+A\,dB$, in this order.
+
+Two lessons. The derivative $B\mapsto AB+BA$ is a linear map that is not ``multiplication by
+a matrix''; flattening $B$ into a vector of $n^2$ entries turns it into an $n^2\times n^2$
+Jacobian ($I\otimes A+A^\T\otimes I$ in Kronecker notation), which is why thinking in linear
+maps is easier. And every scalar rule survives only when the factors commute; in the
+paper, the simple eigenrisk-parity formula is optimal exactly when $\Om$ and $\Xi$ commute.
+
+\subsection{Directional derivatives}
+
+\begin{proposition}\label{prop:dirder}
+For any direction $v$, $\ Df(w)[v]=\dfrac{d}{dt}f(w+tv)\Big|_{t=0}=\ip{\nabla f(w)}{v}$.
+\end{proposition}
+\begin{proof}
+Put $g(t)=f(w+tv)$. By definition of the derivative with $h=tv$,
+$g(t)-g(0)=t\,Df(w)[v]+o(|t|)$. Divide by $t$ and let $t\to0$.
+\end{proof}
+In practice: to differentiate a complicated $f$, restrict it to a line $t\mapsto w+tv$,
+differentiate a function of one real variable with the usual rules (quotient, chain),
+set $t=0$, and read off the vector that multiplies $v$.
+
+\section{Steepest ascent and the ruler}
+
+\textbf{Steepest ascent} (French: \emph{direction de plus forte pente}, or
+\emph{direction de mont\'ee la plus rapide}) is the direction $h$ of unit length that
+maximizes the first-order gain $Df(w)[h]$. By Cauchy--Schwarz,
+$\ip gh\le\norm g\,\norm h$ with equality iff $h$ is a positive multiple of $g$, so
+\[
+h^\star=\frac{\nabla f(w)}{\norm{\nabla f(w)}},\qquad\text{and the rate of increase along }h^\star\text{ is }\norm{\nabla f(w)} .
+\]
+``Unit length'' needs a ruler, and the ruler is the inner product:
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+ruler & what one unit of move costs & steepest direction for $\mu^\T w$\\
+\midrule
+Euclidean, $h^\T h=1$ & one unit of notional & $\mu$\\
+risk, $h^\T\Om h=1$ & one unit of variance added & $\Om^{-1}\mu$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{insight}[Core idea]
+Markowitz is the naive rule ``buy what goes up'', run with the right ruler. A trader
+is constrained by risk, not notional, so the relevant steepest direction is the one
+measured in units of risk.
+\end{insight}
+
+\section{Markowitz by Cauchy--Schwarz}
+
+\begin{theorem}\label{thm:mvcs}
+For $\Om$ symmetric positive definite and $\sigma>0$,
+\[
+\max_{w^\T\Om w\le\sigma^2}\ \mu^\T w=\sigma\sqrt{\mu^\T\Om^{-1}\mu},
+\qquad\text{attained only at}\qquad
+w^\star=\frac{\sigma}{\sqrt{\mu^\T\Om^{-1}\mu}}\ \Om^{-1}\mu .
+\]
+\end{theorem}
+\begin{proof}
+By Proposition~\ref{prop:riskgrad}, $\mu^\T w=\ip{\Om^{-1}\mu}{w}_\Om$. Cauchy--Schwarz
+for $\ip\cdot\cdot_\Om$ gives
+\[
+\mu^\T w\le\norm{\Om^{-1}\mu}_\Om\,\norm w_\Om\le\sqrt{\mu^\T\Om^{-1}\mu}\;\sigma,
+\]
+since
+$\norm{\Om^{-1}\mu}_\Om^2=\mu^\T\Om^{-1}\Om\Om^{-1}\mu=\mu^\T\Om^{-1}\mu$. Equality requires
+$w$ to be a \emph{positive} multiple of $\Om^{-1}\mu$ (a negative multiple attains the
+minimum) and $\norm w_\Om=\sigma$. With $w=c\,\Om^{-1}\mu$, the second condition reads
+$c^2\mu^\T\Om^{-1}\mu=\sigma^2$, so $c=\sigma/\sqrt{\mu^\T\Om^{-1}\mu}$.
+\end{proof}
+
+\subsection{What the Sharpe ratio is}
+
+The optimal Sharpe ratio is $\sqrt{\mu^\T\Om^{-1}\mu}=\norm{\nabla_\Om f}_\Om$: the
+length of the gradient measured with the risk ruler, i.e.\ the slope of the steepest
+climb in expected PnL per unit of risk.
+
+Any portfolio is \emph{direction $\times$ size}. Scaling $w$ scales mean and volatility
+together, so the Sharpe ratio depends only on the direction. Markowitz therefore
+splits into two independent decisions:
+\begin{itemize}[leftmargin=1.5em]
+\item \emph{direction}: the best point on the unit-risk sphere; this fixes the Sharpe
+ratio;
+\item \emph{size}: $\sigma$ (or the risk aversion $\gamma$); this fixes leverage only.
+\end{itemize}
+
+\section{The Sharpe ratio as a function of $w$}
+
+\subsection{Its gradient}
+
+\begin{proposition}\label{prop:sharpegrad}
+Let $S(w)=\mu^\T w/\sqrt{v}$ with $v=w^\T\Om w$, $w\ne0$. For the Euclidean inner product,
+\[
+\nabla S(w)=\frac{v\,\mu-(\mu^\T w)\,\Om w}{v^{3/2}} .
+\]
+\end{proposition}
+\begin{proof}
+Along $t\mapsto w+th$, the numerator has derivative $\mu^\T h$ at $t=0$ and $v(t)$ has
+derivative $2w^\T\Om h$ ($\Om$ symmetric). The quotient and chain rules give
+\[
+\frac{d}{dt}S(w+th)\Big|_{t=0}=\frac{\mu^\T h}{\sqrt v}-\frac{(\mu^\T w)\,w^\T\Om h}{v^{3/2}}
+=\Big(\frac{\mu^\T}{\sqrt v}-\frac{(\mu^\T w)\,w^\T\Om}{v^{3/2}}\Big)h .
+\]
+The gradient is the transpose of the row vector in brackets. Since $\mu^\T w$ is a
+scalar, $\big((\mu^\T w)\,w^\T\Om\big)^\T=(\mu^\T w)\,\Om w$: a multiple of $\Om w$. (The order
+of the factors matters: $(ww^\T)\Om\mu=w\,(w^\T\Om\mu)$ would point along $w$.)
+\end{proof}
+
+\subsection{Stationary points: two rays}
+
+\begin{proposition}\label{prop:sharpestat}
+For $\mu\ne0$: $\nabla S(w)=0$ iff $w=c\,\Om^{-1}\mu$ for some $c\ne0$, and then
+$S(w)=\operatorname{sign}(c)\sqrt{\mu^\T\Om^{-1}\mu}$. The ray $c>0$ is the global maximum
+of $S$, the ray $c<0$ the global minimum; there are no other stationary points.
+\end{proposition}
+\begin{proof}
+$\nabla S=0$ means $\Om w=\frac{v}{\mu^\T w}\,\mu$, so $w$ is a multiple $c\,\Om^{-1}\mu$
+(the equation is implicit in $w$, but it does say that). Conversely, for
+$w=c\,\Om^{-1}\mu$, $v=c^2\mu^\T\Om^{-1}\mu$, so $c=\pm\sqrt{v/\mu^\T\Om^{-1}\mu}$, and
+\[
+S(w)=\frac{c\,\mu^\T\Om^{-1}\mu}{|c|\sqrt{\mu^\T\Om^{-1}\mu}}=\operatorname{sign}(c)\sqrt{\mu^\T\Om^{-1}\mu},
+\]
+which depends on the sign of $c$ only. By the Cauchy--Schwarz bound,
+$|S(w)|\le\sqrt{\mu^\T\Om^{-1}\mu}$ for every $w$, so these values are the global maximum
+and minimum.
+\end{proof}
+
+\begin{insight}[What this says about Markowitz]
+Maximizing the Sharpe ratio has no unique solution, only a unique
+\emph{direction}: the whole ray $\{c\,\Om^{-1}\mu:c>0\}$. Half the Markowitz portfolio
+is still on the ray; it is the mean--variance optimum for risk aversion $2\gamma$.
+``Markowitz'' is therefore two statements: \emph{direction} (maximize Sharpe; no
+$\gamma$ or $\sigma$ needed) and \emph{size} (a point on the ray, chosen by $\gamma$ or by a
+risk target $\sigma$). The mean--variance problem for a given $\gamma$ does have a unique
+solution, because its objective is strictly concave; $S$ cannot have one, because it
+is scale-free, $S(cw)=S(w)$, and no function constant along rays is strictly concave.
+The paper fixes the size with $\sigma$ and works entirely on the direction, or more
+precisely the shape, of the rule; every alternative to mean--variance gives up some
+in-sample Sharpe by leaving the max-Sharpe ray.
+\end{insight}
+
+
+\subsection{Scale invariance: Euler's relation}
+
+\begin{proposition}[Euler]\label{prop:euler}
+If $f(cw)=c^kf(w)$ for all $c>0$ ($f$ homogeneous of degree $k$), then
+$\ip{w}{\nabla f(w)}=k\,f(w)$. For the Sharpe ratio ($k=0$): $\ip{w}{\nabla S(w)}=0$.
+\end{proposition}
+\begin{proof}
+Differentiate $c\mapsto f(cw)$ at $c=1$. By Proposition~\ref{prop:dirder} with direction
+$w$, the left side gives $\ip{\nabla f(w)}{w}$; the right side gives $k\,c^{k-1}f(w)=k\,f(w)$.
+\end{proof}
+Direct check for $S$: the numerator of $w^\T\nabla S$ is
+$v\,(w^\T\mu)-(\mu^\T w)(w^\T\Om w)=(\mu^\T w)\,v-(\mu^\T w)\,v=0$.
+
+\textbf{Reading.} Moving along $w$ itself, to $(1+\varepsilon)w$, only rescales the
+portfolio, so $S$ does not change: the directional derivative of $S$ along $w$ is $0$.
+Hence $\nabla S(w)$ has no component in the \emph{radial} direction, at \emph{every}
+$w$, optimal or not. All the information in $\nabla S$ is about rotating the direction
+of $w$, never about its size. For variance ($k=2$) the same relation reads
+$\ip{w}{\nabla(w^\T\Om w)}=2\,w^\T\Om w$: the risk contributions $w_i\,(\Om w)_i$ add up to
+the total variance, which is the identity behind risk parity.
+
+\section{The Rayleigh quotient: maxima, minima and saddles}
+
+\begin{definition}
+A \emph{saddle point} is a stationary point ($\nabla f=0$) that is neither a local
+maximum nor a local minimum: $f$ increases in some directions and decreases in others.
+Example: $f(x,y)=x^2-y^2$ at the origin. Test: the Hessian there has eigenvalues of both
+signs.
+\end{definition}
+
+Let $A$ be symmetric $n\times n$ with eigenvalues $\lambda_1>\dots>\lambda_n$ and
+orthonormal eigenvectors $v_1,\dots,v_n$, and
+\[
+R(w)=\frac{w^\T Aw}{w^\T w},\qquad w\ne0 .
+\]
+
+\begin{proposition}\label{prop:rayleigh}
+\begin{enumerate}
+\item $\nabla R(w)=\dfrac{2\big(Aw-R(w)\,w\big)}{w^\T w}$.
+\item $\nabla R(w)=0$ iff $Aw=R(w)\,w$, i.e.\ iff $w$ is an eigenvector; then $R(w)$ is
+its eigenvalue.
+\item Writing $w=\sum_ia_iv_i$,
+\[
+R(w)=\frac{\sum_i\lambda_ia_i^2}{\sum_ia_i^2}=\sum_ip_i\lambda_i,\qquad p_i=\frac{a_i^2}{\norm w^2}\ge0,\quad\sum_ip_i=1 :
+\]
+the Rayleigh quotient is a \emph{weighted average of the eigenvalues}, weighted by
+the share of $w$'s squared length along each eigenvector.
+\item Hence $\lambda_n\le R\le\lambda_1$; $v_1$ is the global maximum, $v_n$ the global
+minimum, and every other eigenvector is a saddle.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(a) Same recipe as for $S$: along $w+th$, the derivative of $w^\T Aw$ is $2w^\T Ah$ and
+that of $w^\T w$ is $2w^\T h$; the quotient rule gives
+$\big(2w^\T A/(w^\T w)-2(w^\T Aw)\,w^\T/(w^\T w)^2\big)h$; transpose. (b) Read off (a). (c) Use
+$Av_i=\lambda_iv_i$ and orthonormality. (d) A weighted average lies between the smallest
+and largest values, with equality only if all the weight sits on one of them.
+\end{proof}
+
+\begin{example}[Why the saddle works for every $t$]
+In three dimensions, $R(v_2+tv_1)=\dfrac{\lambda_2+t^2\lambda_1}{1+t^2}$, an average of
+$\lambda_2$ and $\lambda_1$ with weight $t^2/(1+t^2)$ on $\lambda_1$: strictly above $\lambda_2$
+for every $t\ne0$. Likewise $R(v_2+tv_3)<\lambda_2$ for every $t\ne0$. So $v_2$ is the global
+minimum of $R$ on the plane spanned by $v_1,v_2$ and the global maximum on the plane
+spanned by $v_2,v_3$: the saddle is not only a local, second-order effect.
+\end{example}
+
+\begin{insight}[Why this matters later]
+``A quantity that is a weighted average of eigenvalues, with weights equal to shares
+of a vector'' is the picture behind the paper's participation ratio, which is computed
+from the share of risk carried by each mode. Eigenvectors and singular vectors are
+exactly the stationary points of Rayleigh-type quotients.
+\end{insight}
+
+\section{Reading $\Om^{-1}\mu$: hedges and residual alphas}
+
+\subsection{A two-asset example}
+
+Unit volatilities, correlation $\rho=0.9$, $\mu=(1,\,0.5)$:
+\[
+\Om^{-1}=\frac1{0.19}\begin{pmatrix}1&-0.9\\-0.9&1\end{pmatrix},\qquad
+\Om^{-1}\mu=\frac1{0.19}\begin{pmatrix}0.55\\-0.40\end{pmatrix}\approx\begin{pmatrix}2.90\\-2.10\end{pmatrix}.
+\]
+Asset 2 is shorted although its expected return is positive, with a hedge ratio of
+$0.73$, not $1$.
+
+\textbf{Decomposition (regress $r_2$ on $r_1$).} $\beta=\rho=0.9$; asset 1 ``explains''
+$\beta\mu_1=0.9$ of asset 2's expected return; the residual
+$\varepsilon=r_2-0.9\,r_1$ has $\E[\varepsilon]=-0.4$ and $\Var(\varepsilon)=1-\rho^2=0.19$, and
+is uncorrelated with $r_1$. Size the two uncorrelated blocks separately:
+\[
+a=\frac{\mu_1}{\Var r_1}=1,\qquad b=\frac{\E\varepsilon}{\Var\varepsilon}=\frac{-0.4}{0.19}\approx-2.10 .
+\]
+Back in assets, $a\,r_1+b\,\varepsilon=(a-0.9\,b)\,r_1+b\,r_2$, so
+\[
+w_1=\underbrace{1.00}_{\text{outright leg}}+\underbrace{1.90}_{\text{hedge leg}}=2.90,\qquad w_2=-2.10 .
+\]
+Markowitz is long asset 1 outright, plus short asset 2's residual (a beta-hedged
+spread), sized at residual alpha over residual variance.
+
+\subsection{The general statement}
+
+\begin{proposition}[Weights as residual alphas]\label{prop:resid}
+Regress asset $i$ on all the other assets: $r_i=\beta^\T r_{-i}+\varepsilon_i$ with
+$\varepsilon_i$ uncorrelated with $r_{-i}$. Then
+\[
+\big(\Om^{-1}\mu\big)_i=\frac{\mu_i-\beta^\T\mu_{-i}}{\Var(\varepsilon_i)}
+=\frac{\text{residual alpha of }i}{\text{residual variance of }i}.
+\]
+Equivalently, the precision matrix $\Om^{-1}$ has diagonal entries
+$1/\Var(\varepsilon_i)$ and off-diagonal entries $-\beta_j/\Var(\varepsilon_i)$ in row $i$.
+\end{proposition}
+\begin{proof}
+Order the assets so that $i$ is last and write
+$\Om=\begin{psmallmatrix}A&b\\b^\T&c\end{psmallmatrix}$, with $A=\Cov(r_{-i})$,
+$b=\Cov(r_{-i},r_i)$, $c=\Var(r_i)$. The regression coefficients are $\beta=A^{-1}b$ and
+the residual variance is $s^2=c-b^\T A^{-1}b$ (the Schur complement). The block-inverse
+formula gives the last row of $\Om^{-1}$ as
+$\frac1{s^2}\big(-(A^{-1}b)^\T,\ 1\big)=\frac1{s^2}\big(-\beta^\T,\ 1\big)$. Multiplying by
+$\mu$: $(\Om^{-1}\mu)_i=(\mu_i-\beta^\T\mu_{-i})/s^2$.
+\end{proof}
+
+Markowitz only pays for the part of each asset's expected return that the other
+assets do not already explain.
+
+\section{Basis invariance and uniqueness}
+
+\textbf{Invariance.} Expected PnL and variance are functions of the portfolio, not of
+the coordinates used to write it. Replacing the assets by any invertible set of linear
+combinations (for instance $r_1$ and $\varepsilon$ above, or $r_2$ and
+$\varepsilon'=r_1-0.9\,r_2$) re-labels the same set of portfolios, so the optimum is
+the same portfolio. The \emph{story} (which legs, which hedges) depends on the basis;
+the final weights do not. By contrast, rules such as equal weights or per-asset risk
+parity do depend on the basis. This is the starting point of the paper.
+
+The pair $(r_1,\varepsilon)$ is an uncorrelated basis built by Gram--Schmidt, i.e.\ a
+Cholesky factorization; the symmetric whitening $\Om^{\mhf}$ is another one (the
+paper's ``Riccati basis'').
+
+\textbf{Uniqueness} needs $\Om$ positive definite (strict concavity). If $\Om$ is only
+semi-definite, some portfolio $v$ has zero variance:
+\begin{itemize}[leftmargin=1.5em]
+\item if $\mu^\T v=0$, the optimum is not unique (any multiple of $v$ can be added), and
+two bases can return different optimal weights;
+\item if $\mu^\T v\ne0$, $v$ is a riskless position with non-zero expected return: an
+arbitrage. The problem is unbounded. Example: $r_2=0.9\,r_1$ exactly with
+$\mu=(1,0.5)$, where the spread $r_2-0.9\,r_1$ is riskless with mean $-0.4$.
+\end{itemize}
+Economically the second case cannot happen, but estimated inputs are not forced to be
+mutually consistent; what happens in practice is its near-singular version.
+
+\section{Near-singularity and error amplification}
+
+With unit volatilities and correlation $\rho$, the residual of $r_2$ given $r_1$ is
+$r_2-\rho\,r_1$, with mean $0.5-\rho$ and variance $1-\rho^2$. The residual position
+\[
+\frac{0.5-\rho}{1-\rho^2}\ \xrightarrow[\rho\to1]{}\ -\infty,
+\]
+and its hedge $\rho$ times that in asset 1, so both legs explode. In the limit the
+position is a growing multiple of the one-for-one spread $r_2-r_1$, the direction whose
+variance $1-\rho$ goes to zero.
+
+\textbf{The general mechanism.} Diagonalize $\Om=\sum_k\lambda_kv_kv_k^\T$. Then
+\[
+w=\Om^{-1}\mu=\sum_k\frac{v_k^\T\mu}{\lambda_k}\,v_k,\qquad
+\delta w=\sum_k\frac{v_k^\T\delta\mu}{\lambda_k}\,v_k :
+\]
+an error $\delta\mu$ in expected returns is amplified by $1/\lambda_k$ along eigen-direction
+$k$ (Michaud's ``error maximization'').
+
+\begin{example}
+In the two-asset example, $v_1=(1,1)/\sqrt2$ with $\lambda_1=1.9$ and
+$v_2=(-1,1)/\sqrt2$ with $\lambda_2=0.1$. Then $v_1^\T\mu=1.5/\sqrt2$, $v_2^\T\mu=-0.5/\sqrt2$, and
+\[
+w=\frac{1.5}{2\times1.9}\begin{pmatrix}1\\1\end{pmatrix}+\frac{-0.5}{2\times0.1}\begin{pmatrix}-1\\1\end{pmatrix}
+\approx\begin{pmatrix}0.39\\0.39\end{pmatrix}+\begin{pmatrix}2.50\\-2.50\end{pmatrix}
+=\begin{pmatrix}2.90\\-2.10\end{pmatrix}.
+\]
+Almost all of the position comes from the quiet spread direction, through the factor
+$1/\lambda_2=10$.
+\end{example}
+
+
+% ---- end ----
+
+\clearpage
+\section*{Part A. Matrix calculus: the remaining questions}
+\addcontentsline{toc}{section}{Part A. Matrix calculus: the remaining questions}
+Recap covers A1--A5. Prerequisites: Part~0, Section~R1.
+\qbox{A6}{The derivative of the inverse, and Markowitz weights}{
+\begin{enumerate}
+\item Let $A$ be invertible. Differentiate the identity $A\,A^{-1}=I$ with the product rule
+and solve for $d(A^{-1})$. Write the answer as a linear map $dA\mapsto d(A^{-1})$.
+\item Apply it to $w=\Om^{-1}\mu$ with $\mu$ fixed and $\Om$ perturbed by $d\Om$. Show that
+$dw=-\Om^{-1}\,d\Om\,w$.
+\item Let $\Om=\sum_k\lambda_kv_kv_k^\T$. Perturb one eigenvalue: $d\Om=\varepsilon\,v_kv_k^\T$,
+so $\lambda_k$ becomes $\lambda_k+\varepsilon$. Compute $dw$. In which direction does it
+point, and how does its size scale with $\lambda_k$?
+\item The weight along $v_k$ is $v_k^\T\mu/\lambda_k$. What is its \emph{relative} change?
+Which eigen-directions are the most sensitive to an error of fixed size $\varepsilon$ in
+the variance? Check your first-order answer against the exact value
+$v_k^\T\mu/(\lambda_k+\varepsilon)$.
+\end{enumerate}}
+\qbox{A7}{Gradients with the Frobenius inner product}{Let $L\in\R^{m\times n}$, $\Pi\in\R^{n\times m}$ fixed, $\Xi\in\R^{m\times m}$ and
+$\Om\in\R^{n\times n}$ symmetric. The inner product on $\R^{m\times n}$ is
+$\ip GH=\Tr(G^\T H)$.
+\begin{enumerate}
+\item Compute $df_1$ and $\nabla f_1$ for $f_1(L)=\Tr(L\Pi)$.
+\item Compute $df_2$ and $\nabla f_2$ for $f_2(L)=\Tr(\Xi L\,\Om L^\T)$. Check that both
+gradients are $m\times n$.
+\item Set the gradient of $f_1-\frac\gamma2f_2$ to zero and solve for $L$. What position
+$w=L^\T s$ do you get?
+\end{enumerate}}
+\qbox{A8}{The chain rule and the paper's isotropy penalty}{Let $T\in\R^{n\times m}$, $\eta\ge0$, and $g(T)=\frac14\nF{TT^\T-\eta I}^2$. Write
+$g=h\circ E$ with $E(T)=TT^\T-\eta I$ (an $n\times n$ symmetric matrix) and
+$h(E)=\frac14\nF E^2=\frac14\Tr(E^2)$.
+\begin{enumerate}
+\item Compute $E'(T)[dT]$.
+\item Compute $h'(E)[dE]$ for symmetric $E$.
+\item Compose (chain rule) and identify $\nabla g(T)=(TT^\T-\eta I)\,T$.
+\item Suppose $T$ has rank $n$ and $\nabla g(T)=0$. Show $TT^\T=\eta I$. What does this say
+about the singular values of $T$?
+\end{enumerate}}
+\qbox{A9}{Second derivative, Hessian and Newton's method}{Let $g(w)=\mu^\T w-\frac\gamma2w^\T\Om w$.
+\begin{enumerate}
+\item Expand $g(w+h)$ exactly. Identify the first derivative, the second derivative as a
+bilinear map $(h,k)\mapsto d^2g[h,k]$, and the Hessian matrix. Is $g$ strictly concave?
+\item Newton's method updates $w\mapsto w-H^{-1}\nabla g(w)$, $H$ the Hessian. Show that one
+step from \emph{any} $w$ lands exactly on the maximizer. Why exactly one step?
+\item For the Sharpe ratio $S$, the Hessian at a maximizer $w^\star$ satisfies
+$H_S(w^\star)\,w^\star=0$. Explain why without computing $H_S$, and why Newton's method is
+then not even defined at $w^\star$.
+\end{enumerate}}
+\qbox{A10}{Lagrange multipliers and KKT}{\begin{enumerate}
+\item Let $x^\star$ maximize $f$ on $\{g=c\}$, with $\nabla g(x^\star)\ne0$. Decompose
+$\nabla f(x^\star)=\alpha\nabla g(x^\star)+r$ with $r\perp\nabla g(x^\star)$. Explain why
+$r\ne0$ would contradict optimality. Conclude $\nabla f=\lambda\nabla g$ at $x^\star$.
+\item Apply it to $\max\mu^\T w$ subject to $w^\T\Om w=\sigma^2$. Find $w^\star$ and the value of
+$\lambda$.
+\item Let $V(\sigma^2)$ be the optimal value. Show $dV/d(\sigma^2)=\lambda$: the multiplier
+is the marginal expected PnL per unit of variance budget.
+\item For the inequality constraint $w^\T\Om w\le\sigma^2$, the KKT conditions add
+$\lambda\ge0$ and $\lambda\,(w^\T\Om w-\sigma^2)=0$. Why does the constraint always bind
+here when $\mu\ne0$? Relate $\lambda$ to the risk aversion $\gamma$ of the penalized form.
+\end{enumerate}}
+\qbox{A11}{Log-determinant and the sample covariance (stretch)}{\begin{enumerate}
+\item Show $d\log\det X=\Tr(X^{-1}dX)$ for $X$ symmetric positive definite.
+\item Centred returns $r_1,\dots,r_T$ i.i.d.\ $N(0,\Om)$ have log-likelihood
+$\ell(\Om)=-\frac T2\big[\log\det\Om+\Tr(\Om^{-1}S)\big]+\text{const}$, with
+$S=\frac1T\sum_tr_tr_t^\T$. Compute $d\ell$ using (a) and A6, and show that the maximizer is
+$\Om=S$.
+\end{enumerate}}
+\qbox{A12}{Checking a gradient numerically (stretch)}{Take any formula you derived (e.g.\ $\nabla S$ from the notes). For a random point $w$ and
+random direction $h$, compare $\ip{\nabla S(w)}{h}$ with
+$D(\epsilon)=\big(S(w+\epsilon h)-S(w)\big)/\epsilon$ for
+$\epsilon=10^{-1},10^{-2},\dots,10^{-14}$.
+\begin{enumerate}
+\item Why does the error $|D(\epsilon)-\ip{\nabla S}{h}|$ first decrease and then increase as
+$\epsilon$ decreases? Roughly where is the best $\epsilon$ in double precision?
+\item The central difference $\big(S(w+\epsilon h)-S(w-\epsilon h)\big)/(2\epsilon)$ is more
+accurate. Why?
+\end{enumerate}}
+\clearpage\section*{Part B. Markowitz}
+\addcontentsline{toc}{section}{Part B. Markowitz}
+Recap covers B2, B7, B10, B14, B15 (bank numbering); they are not repeated.
+\subsection*{B.1 Formulations}
+\addcontentsline{toc}{subsection}{B.1 Formulations}
+\qbox{B1}{Four formulations of Markowitz}{Let $C=\mu^\T\Om^{-1}\mu$. Solve each problem and show they give portfolios on the same
+ray:
+(i) $\max\ \mu^\T w-\frac\gamma2w^\T\Om w$;\quad
+(ii) $\max\ \mu^\T w$ s.t.\ $w^\T\Om w\le\sigma^2$;\quad
+(iii) $\min\ w^\T\Om w$ s.t.\ $\mu^\T w\ge m$ ($m>0$);\quad
+(iv) $\max\ S(w)$.
+For which $\gamma$ and $m$ do (i) and (iii) give exactly the solution of (ii)?}
+\subsection*{B.2 Geometry}
+\addcontentsline{toc}{subsection}{B.2 Geometry}
+\qbox{B3}{The Sharpe ratio is a cosine (session Q5)}{Let $z=\Om^{\hf}w$ and $\tilde\mu=\Om^{\mhf}\mu$.
+\begin{enumerate}
+\item Show $S(w)=|\tilde\mu|\cos\theta$ and say between which two vectors $\theta$ is the angle.
+\item You build $w\propto\Om^{-1}\hat\mu$ from an estimate $\hat\mu$ (with $\Om$ known). Show its
+true Sharpe ratio is $|\tilde\mu|\cos\angle\big(\tilde\mu,\Om^{\mhf}\hat\mu\big)$. Does a
+mis-estimated \emph{scale} of $\mu$ matter?
+\item Two uncorrelated assets with unit volatility, true $\mu=(0.10,0.10)$, estimate
+$\hat\mu=(0.15,0.05)$. Compute the true Sharpe ratio of the estimated portfolio and compare it
+with the optimum and with equal weights.
+\end{enumerate}}
+\qbox{B4}{Whitening and Pythagoras (session P)}{With $z=\Om^{\hf}w$ and $\tilde\mu=\Om^{\mhf}\mu$:
+\begin{enumerate}
+\item Rewrite risk and expected PnL in terms of $z$. What does the risk ellipsoid
+$\{w^\T\Om w\le\sigma^2\}$ become?
+\item Let $g=\Om^{\mhf}r$. Show $w^\T r=z^\T g$ and $\Cov(g)=I$. Interpret the coordinates
+$z_i$ as stakes on $n$ bets: what are the risks, correlations and Sharpe ratios of these
+bets?
+\item Show the optimal Sharpe ratio is $|\tilde\mu|=\sqrt{\mu^\T\Om^{-1}\mu}$ and explain why squared
+Sharpe ratios of uncorrelated bets add.
+\end{enumerate}}
+\qbox{B5}{Many whitenings, one answer}{Call a matrix $M$ a \emph{whitening} of positions if $w^\T\Om w=|Mw|^2$ for all $w$, i.e.\
+$M^\T M=\Om$. Examples: $M=\Om^{\hf}$ (symmetric) and $M=C^\T$ with $\Om=CC^\T$ (Cholesky).
+\begin{enumerate}
+\item Show every whitening is $M=R\,\Om^{\hf}$ with $R$ orthogonal.
+\item Show the Markowitz portfolio does not depend on which whitening is used to compute it.
+\item Which quantities \emph{do} depend on the choice: the individual bets, their individual
+Sharpe ratios, the total $|\tilde\mu|$?
+\item For two assets, interpret the Cholesky whitening in terms of the decomposition of the
+notes (outright leg plus residual).
+\end{enumerate}}
+\qbox{B6}{Ellipsoid, tangency and the round bowl (session E)}{\begin{enumerate}
+\item In natural coordinates, describe the level sets of $\mu^\T w$ and the constraint set
+$\{w^\T\Om w\le\sigma^2\}$. At the optimum, the outward normal of the ellipsoid is parallel to
+$\mu$. Use this to recover $w\propto\Om^{-1}\mu$. Is the optimum in the direction of $\mu$?
+\item Describe the same picture in whitened coordinates.
+\item For $g(w)=\mu^\T w-\frac\gamma2w^\T\Om w$ compute the Euclidean gradient and the gradient for
+the risk inner product. Show the second one is $\gamma(w^\star-w)$.
+\item Explain why Euclidean gradient ascent zigzags when $\Om$ is far from a multiple of
+$I$, and why the risk-gradient step is Newton's method (A9).
+\end{enumerate}}
+\subsection*{B.3 Reading $\Om^{-1}\mu$}
+\addcontentsline{toc}{subsection}{B.3 Reading $\Om^{-1}\mu$}
+\qbox{B8}{Residual decomposition in the other order (session Q9)}{Two assets, unit volatilities, $\rho=0.9$, $\mu=(1,\,0.5)$. Regress $r_1$ on $r_2$:
+$\varepsilon'=r_1-0.9\,r_2$.
+\begin{enumerate}
+\item Compute $\E[\varepsilon']$, $\Var(\varepsilon')$, and check $\Cov(\varepsilon',r_2)=0$.
+\item Size the two uncorrelated blocks $r_2$ and $\varepsilon'$ separately: $a'$ units of $r_2$
+(outright leg) and $b'$ units of $\varepsilon'$.
+\item Convert $a'r_2+b'\varepsilon'$ back to asset positions and check you get
+$(2.90,-2.10)$.
+\item Tell the trade's story in this order.
+\end{enumerate}}
+\qbox{B9}{Three assets: predict, then compute}{Unit volatilities, $\rho_{12}=0.8$, asset 3 uncorrelated with both, $\mu=(1,1,1)$.
+\begin{enumerate}
+\item Before computing: predict the signs and the ranking of the three weights.
+\item Compute $\Om^{-1}\mu$ and the optimal Sharpe ratio. Compare with three uncorrelated assets.
+\item Explain $w_1$ and $w_3$ with residual alphas.
+\item Now $\mu=(1,\,0.5,\,1)$. Predict, then compute. Which asset is shorted and why?
+\end{enumerate}}
+\subsection*{B.4 The efficient frontier}
+\addcontentsline{toc}{subsection}{B.4 The efficient frontier}
+\qbox{B11}{The efficient frontier with a budget (Merton 1972)}{Fully invested portfolios, $\one^\T w=1$, no riskless asset. Let $A=\one^\T\Om^{-1}\one$,
+$B=\one^\T\Om^{-1}\mu$, $C=\mu^\T\Om^{-1}\mu$, $D=AC-B^2$ ($>0$ unless $\mu\propto\one$).
+\begin{enumerate}
+\item Minimize $w^\T\Om w$ subject to $\one^\T w=1$ and $\mu^\T w=m$ with two Lagrange multipliers.
+Show the minimizer is a combination of $\Om^{-1}\one$ and $\Om^{-1}\mu$.
+\item Show the minimal variance is $\sigma^2(m)=(Am^2-2Bm+C)/D$.
+\item Find the global minimum-variance portfolio, its mean and variance.
+\item Prove two-fund separation: every frontier portfolio is a combination of any two
+distinct frontier portfolios.
+\end{enumerate}}
+\qbox{B12}{The tangency portfolio}{Add a riskless asset with rate $r_f$: invest $w$ in risky assets and $1-\one^\T w$ at $r_f$.
+\begin{enumerate}
+\item Show the expected excess return is $(\mu-r_f\one)^\T w$ and the variance $w^\T\Om w$, with no
+budget constraint left on $w$.
+\item Deduce that the optimal risky positions are proportional to $\Om^{-1}(\mu-r_f\one)$, and
+give the maximal Sharpe ratio.
+\item Relate this to the set-up used everywhere else in these notes ($\mu$ = excess returns,
+no budget).
+\end{enumerate}}
+\subsection*{B.5 Markowitz as a regression}
+\addcontentsline{toc}{subsection}{B.5 Markowitz as a regression}
+\qbox{B13}{Markowitz as a regression (Britten-Jones 1999)}{Let $R\in\R^{T\times n}$ stack $T$ observed return vectors as rows,
+$\hat\mu=\frac1TR^\T\one$ and $\hat\Om=\frac1TR^\T R-\hat\mu\hat\mu^\T$ (assume positive definite). Regress
+the constant $1$ on the returns, without intercept: $b=(R^\T R)^{-1}R^\T\one$.
+\begin{enumerate}
+\item Show $b=(\hat\Om+\hat\mu\hat\mu^\T)^{-1}\hat\mu$.
+\item Prove the Sherman--Morrison identity
+$(A+uu^\T)^{-1}u=\dfrac{A^{-1}u}{1+u^\T A^{-1}u}$ for $A$ invertible.
+\item Conclude $b\propto\hat\Om^{-1}\hat\mu$ with a positive factor.
+\item What does this give you for free about the sampling error of the weights?
+\end{enumerate}}
+\subsection*{B.6 Estimation error}
+\addcontentsline{toc}{subsection}{B.6 Estimation error}
+\qbox{B16}{Model error versus true edge (session Q13, corrected)}{Work along eigen-direction $k$ of $\Om$ (variance $\lambda_k$). The model's expected-return
+estimate along $v_k$ is off by a fixed bias $\varepsilon_k$, and is also estimated from $T$
+observations (noise of size $\sqrt{\lambda_k/T}$). The true edge has a bounded Sharpe ratio:
+$v_k^\T\mu=s_k\sqrt{\lambda_k}$.
+\begin{enumerate}
+\item Give the position along $v_k$ created by each of the three pieces: the bias, the
+noise, and the true edge. (Position $=$ expected return$/\lambda_k$.)
+\item Convert each into volatility (position $\times\sqrt{\lambda_k}$).
+\item Form the ratio (volatility from bias)/(volatility from true edge). What happens as
+$\lambda_k\to0$, and what does that say about which directions to trust?
+\item Why might a robust method choose \emph{not} to let the size of an estimated edge drive
+the size of the bet?
+\end{enumerate}}
+\qbox{B17}{Errors in means versus errors in variances (Chopra--Ziemba 1993)}{One asset, daily data: $w=\mu/s^2$, $\mu$ the daily mean, $s^2$ the daily variance.
+\begin{enumerate}
+\item A relative error $\epsilon$ in $\mu$, or a relative error $\epsilon$ in $s^2$: compare
+the relative error in $w$ to first order.
+\item With $T$ daily observations, the relative standard error of $\hat\mu$ is
+$s/(\mu\sqrt T)$ and that of $\hat s^2$ is $\sqrt{2/T}$ (Gaussian). Evaluate both for a daily
+Sharpe ratio $\mu/s=0.05$ (about $0.8$ annualized) and $T=2500$ (ten years).
+\item Conclude which input matters more in practice, and relate to Chopra and Ziemba's
+finding.
+\end{enumerate}}
+\qbox{B18}{In-sample optimism (Kan--Zhou 2007)}{Let $\Om$ be known and $\hat\mu=\mu+e$ with $e\sim N(0,\Om/T)$.
+\begin{enumerate}
+\item Show $\E\big[\hat\mu^\T\Om^{-1}\hat\mu\big]=\mu^\T\Om^{-1}\mu+n/T$.
+\item Interpret: what is biased upwards, and by how much? Evaluate $n/T$ annualized for
+$n=100$ assets and $T=2500$ daily observations, and the Sharpe ratio a portfolio with
+$\mu=0$ would appear to have in sample.
+\item Using B3, why is the \emph{realized} Sharpe ratio of the estimated portfolio biased
+downwards at the same time?
+\end{enumerate}}
+\qbox{B19}{Noise in the covariance matrix (Laloux et al.\ 1999)}{True covariance $I$ ($n=100$ uncorrelated unit-variance assets), estimated from $T=250$
+observations. Random-matrix theory (Marchenko--Pastur) says the sample eigenvalues spread
+over about $[(1-\sqrt q)^2,(1+\sqrt q)^2]$ with $q=n/T$.
+\begin{enumerate}
+\item Compute the interval. The true eigenvalues are all $1$.
+\item An optimizer using the sample covariance: which eigen-directions does it favour, and
+by how much does it under-estimate their risk?
+\item Why is this the worst possible place for the optimizer to concentrate (link to A6)?
+\end{enumerate}}
+\qbox{B20}{Shrinkage (Ledoit--Wolf 2004)}{\begin{enumerate}
+\item Replace $\Om$ by $\Om+\kappa I$ ($\kappa>0$). Show the eigenvectors are unchanged and the
+weight along $v_k$ becomes $v_k^\T\mu/(\lambda_k+\kappa)$. Which directions are affected most?
+What is the largest possible amplification of an error in $\mu$ now?
+\item Now shrink towards a scaled identity: $\Om_\delta=(1-\delta)\Om+\delta\bar\lambda I$, with
+$\bar\lambda$ the average eigenvalue and $0\le\delta\le1$. What happens to large and to small
+eigenvalues?
+\item Both methods regularize the spectrum of $\Om$. What does the paper regularize instead?
+\end{enumerate}}
+\subsection*{B.7 Bridge to the paper}
+\addcontentsline{toc}{subsection}{B.7 Bridge to the paper}
+\qbox{B21}{Conditional Markowitz: the bridge to the paper}{Signals $s\in\R^m$ and returns $r\in\R^n$ are jointly Gaussian with mean zero,
+$\Om=\E[rr^\T]$, $\Xi=\E[ss^\T]$, $\Pi=\E[rs^\T]$.
+\begin{enumerate}
+\item Let $\beta=\Pi\Xi^{-1}$ and $\epsilon=r-\beta s$. Show $\Cov(\epsilon,s)=0$, hence (Gaussian)
+$\epsilon$ is independent of $s$. Deduce $\E[r\mid s]=\Pi\Xi^{-1}s$ and
+$\Var[r\mid s]=\Om-\Pi\Xi^{-1}\Pi^\T$.
+\item Given $s$, the mean--variance position is $w=\frac1\gamma\Var[r\mid s]^{-1}\E[r\mid s]$.
+The paper instead uses $w=\frac1\gamma\Om^{-1}\Pi\Xi^{-1}s$. What approximation is this, and
+how large is the neglected part when predictability is weak?
+\item Write the rule as $w=L^\T s$: what is $L$?
+\end{enumerate}}
+\qbox{B22}{Mean and variance of a linear rule (stretch)}{For $w=L^\T s$ with $(r,s)$ as in B21:
+\begin{enumerate}
+\item Show $\E[w^\T r]=\Tr(L\Pi)$.
+\item Using Isserlis' (Wick's) theorem for Gaussian fourth moments,
+$\E[abcd]=\E[ab]\E[cd]+\E[ac]\E[bd]+\E[ad]\E[bc]$, show
+$\Var[w^\T r]=\Tr(\Xi L\,\Om L^\T)+\Tr(\Pi L\,\Pi L)$.
+\item Maximize $\Tr(L\Pi)-\frac\gamma2\Tr(\Xi L\Om L^\T)$ (A7) and compare with B21.
+\end{enumerate}}
+\clearpage\section*{Part C. The paper}
+\addcontentsline{toc}{section}{Part C. The paper}
+\subsection*{C1. The model as a betting problem}
+\addcontentsline{toc}{subsection}{C1. The model as a betting problem}
+\begin{paperbox}\textbf{Read first:} intuition guide \S1, then paper \S2.1--2.2 (Eqs.~1--9): notation, mean and variance of a linear rule (Eqs.~2--3), the functional (Eq.~4), its solution (Eqs.~5--7), the regression form (Eq.~9), the limitations (\S2.2.3). The whitened rule $K$ appears in the paper as $L_{ub}$ (\S2.3.4--2.3.5); reading it as a table of stakes is my framing. Prerequisites: B21, B22, A7.\end{paperbox}
+\qbox{C1.1}{Whitened stakes}{Let $\tilde s=\Xi^{\mhf}s$, $\tilde r=\Om^{\mhf}r$, $K=\Xi^{\hf}L\,\Om^{\hf}$ and
+$\tPi=\Om^{\mhf}\Pi\,\Xi^{\mhf}$.
+\begin{enumerate}
+\item Show $w^\T r=\tilde s^\T K\tilde r=\sum_{j,i}K_{ji}\,\tilde s_j\tilde r_i$.
+\item Show $\E[\tilde s_j\tilde r_i]=\tPi_{ij}$ and, ignoring terms of order $\tPi^2$, that the products
+$\tilde s_j\tilde r_i$ have unit variance and are uncorrelated.
+\item Translate into trading language: what are $K_{ji}$ and $\tPi_{ij}$?
+\end{enumerate}}
+\qbox{C1.2}{Mean--variance in whitened coordinates}{\begin{enumerate}
+\item Show $\Tr(L\Pi)-\frac\gamma2\Tr(\Xi L\Om L^\T)=\ip{K^\T}{\tPi}-\frac\gamma2\nF K^2$.
+\item Complete the square to find the maximizer and the Sharpe ratio $\nF{\tPi}$.
+\item Which object of B4 does $\tPi$ generalize? Which result of B4 does
+$\Sh=\nF{\tPi}$ generalize?
+\end{enumerate}}
+\qbox{C1.3}{How big is the dropped term?}{\begin{enumerate}
+\item One asset, one signal ($n=m=1$). Show $\tPi=\rho$, the correlation of $r$ and $s$.
+Compute the exact Sharpe ratio of $w=\ell s$ using the full variance of B22 and compare with
+the approximate $\rho$. Relative error for $\rho=0.05$?
+\item In general, show $|\Tr(\Pi L\Pi L)|\le\tPsi_1^2\,\Tr(\Xi L\Om L^\T)$, $\tPsi_1$ the largest
+singular value of $\tPi$.
+\end{enumerate}}
+\subsection*{C2. Basis invariance}
+\addcontentsline{toc}{subsection}{C2. Basis invariance}
+\begin{paperbox}\textbf{Read first:} intuition guide \S2, then paper \S2.3.1 (change of basis), \S2.3.2 (the operator $L$ and its two-step form, Eqs.~10--13), \S2.3.3 (isotropic bases, Riccati and Cholesky, Eq.~14). C2.2 is my formalization of what ``basis immunity'' means; the paper states it in words. Prerequisites: B5, B8.\end{paperbox}
+\qbox{C2.1}{Naive rules are not basis-free}{Change instruments with an invertible $Y$ (columns = new portfolios) and transform the
+signals the same way ($m=n$, $X=Y$). In new coordinates a rule reads
+$L_{yy}=Y^{-1}LY^{-\T}$ (paper, \S2.3.1).
+\begin{enumerate}
+\item A desk applies the naive rule ``position $=$ signal'' in the \emph{new} coordinates:
+$L_{yy}=I$. What is $L$ in the original coordinates? When is it the same as $L=I$?
+\item Two assets; new instruments ``sum'' and ``spread'':
+$Y=\begin{psmallmatrix}1&1\\1&-1\end{psmallmatrix}$. Compute $L$.
+\item By contrast, show the mean--variance rule computed in new coordinates is the same
+portfolio (paper, \S2.3.1--2.3.2).
+\end{enumerate}}
+\qbox{C2.2}{The invariant behind the title}{Show that under \emph{any} change of bases $(X,Y)$, the whitened rule changes only by
+rotations: $K'=R'^\T KR$ with $R,R'$ orthogonal. Conclude that the
+singular values of $K$, and those of $\tPi$, do not depend on the coordinates.}
+\qbox{C2.3}{Riccati, Cholesky and ZCA}{\begin{enumerate}
+\item Show $Y$ is an isotropic basis ($Y^\T\Om Y=I$) iff $Y=\Om^{\mhf}R$, $R$ orthogonal.
+\item Which choice is the paper's ``Riccati basis'', and what is it called in statistics?
+In what sense is it the best whitening (paper, \S2.3.3)?
+\item Relate to B5: why can the paper use any isotropic basis to \emph{compute} its rules?
+\end{enumerate}}
+\subsection*{C3. Isotropic rules}
+\addcontentsline{toc}{subsection}{C3. Isotropic rules}
+\begin{paperbox}\textbf{Read first:} intuition guide \S3, then paper \S2.3.4 (risk decompositions in dual eigenbases) and \S2.3.5 (isotropic mappings). Misprints 2--3. Prerequisites: C1, C2, the
+Rayleigh quotient in the recap.\end{paperbox}
+\qbox{C3.1}{Equal risk in every isotropic direction}{In isotropic bases $\hat b=\Om^{\mhf}R_b$, $\hat u=\Xi^{\mhf}R_u$, the rule reads
+$L_{\hat u\hat b}=R_u^\T KR_b$, and the marginal risk of return direction $i$ is the squared
+length of column $i$.
+\begin{enumerate}
+\item Show: all return directions carry the same risk $\sigma^2/n$ in \emph{every} pair of
+isotropic bases iff $K^\T K=\frac{\sigma^2}{n}I$.
+\item Translate into singular values of $K$.
+\end{enumerate}}
+\qbox{C3.2}{What to check on a live book}{Show the rule is isotropic iff the covariance of the positions is proportional to the
+inverse covariance of returns: $\E[ww^\T]=\frac{\sigma^2}n\Om^{-1}$. Interpret.}
+\qbox{C3.3}{One basis is not enough}{Let $m=n=2$ and $K=\frac\sigma2\begin{psmallmatrix}1&1\\1&1\end{psmallmatrix}$.
+\begin{enumerate}
+\item Show all four marginal risks are $\sigma^2/2$ in the Riccati bases.
+\item Rotate both bases by $45^\circ$ and recompute. Where is the risk?
+\item Compute the singular values of $K$ and reconcile with C3.1.
+\end{enumerate}}
+\subsection*{C4. Canonical portfolios}
+\addcontentsline{toc}{subsection}{C4. Canonical portfolios}
+\begin{paperbox}\textbf{Read first:} intuition guide \S4, then paper \S2.3.6 (Eqs.~15--18; Eq.~18 is mean--variance as a sum of canonical portfolios). Misprints 4. Prerequisites: B4, C1.\end{paperbox}
+\qbox{C4.1}{Uncorrelated unit bets}{Let $\tPi=\sum_k\tPsi_k\tilde b_k\tilde u_k^\T$ (thin SVD) and define the canonical portfolio
+$\tilde w_k$ by the whitened rule $\tilde K_k=\tilde u_k\tilde b_k^\T$. Using the covariance of two rules,
+$\Cov(s^\T Lr,s^\T L'r)=\ip K{K'}+\Tr(\tPi K\tPi K')$:
+\begin{enumerate}
+\item show $\tilde w_k$ has mean $\tPsi_k$ and variance $1+\tPsi_k^2$;
+\item show $\tilde w_k$ and $\tilde w_l$ are \emph{exactly} uncorrelated for $k\ne l$;
+\item write $\tilde w_k$ as ``scalar signal times fixed portfolio'' and interpret.
+\end{enumerate}}
+\qbox{C4.2}{Mean--variance as a sum of canonical portfolios}{\begin{enumerate}
+\item Show $w_{\rm MV}=\frac1\gamma\sum_k\tPsi_k\tilde w_k$.
+\item Deduce $\Sh_{\rm MV}^2=\sum_k\tPsi_k^2$ and relate to B4.
+\item For stakes $a_k$ on the canonical portfolios, show $\Sh(a)=\lVert\tPsi\rVert\cos\angle(a,\tPsi)$.
+Relate to B3.
+\end{enumerate}}
+\qbox{C4.3}{A numerical example}{$n=m=2$, $\Om=\Xi=I$, $\Pi=\begin{psmallmatrix}0.10&0.05\\0&0.05\end{psmallmatrix}$.
+\begin{enumerate}
+\item Compute the canonical correlations.
+\item Compute the mean--variance Sharpe ratio two ways.
+\item Compare with the naive rule $w=s$ and with equal stakes $\tilde w_1+\tilde w_2$.
+\end{enumerate}}
+\subsection*{C5. Pure isotropy: the polar factor, Isotropic-Mean, principal portfolios}
+\addcontentsline{toc}{subsection}{C5. Pure isotropy: the polar factor, Isotropic-Mean, principal portfolios}
+\begin{paperbox}\textbf{Read first:} intuition guide \S5, then paper \S3. Balanced case \S3.1 (Eqs.~20--32): earlier constructions (ERP Eq.~21, Eqs.~22, 24), the isotropic form (Eq.~25), the optimal rotation (Eqs.~27--30), the two distances (Eqs.~31--32), discussion \S3.1.3. Unbalanced case \S3.2.1--3.2.2 (Eqs.~33--37), Isotropic-Mean \S3.2.3 (Eqs.~38--40), principal portfolios \S3.2.4 (Eqs.~41--43). Misprints 5--8. Prerequisites: C3, C4, B3.\end{paperbox}
+\qbox{C5.1}{The key lemma (orthogonal Procrustes)}{Let $A=B\Psi_nU_n^\T\in\R^{n\times m}$ (thin SVD, all $\psi_i>0$).
+\begin{enumerate}
+\item Show $\Tr(Q^\T A)\le\sum_i\psi_i$ for every $Q$ with $QQ^\T=I_n$, with equality iff
+$Q=BU_n^\T$.
+\item Show $BU_n^\T=(AA^\T)^{\mhf}A$.
+\item Show $\Tr(XA)\le\kappa\sum\psi_i$ for every $X$ with $\nop X\le\kappa$, with equality at
+$X=\kappa\,U_nB^\T$.
+\end{enumerate}}
+\qbox{C5.2}{Isotropic-Mean}{\begin{enumerate}
+\item Among isotropic rules $K^\T=\frac\sigma{\sqrt n}Q$, show the one closest to mean--variance
+is $Q=\tB\tU_n^\T$, i.e.\ $w_{\rm IM}=\frac{\sigma}{\sqrt n}\sum_k\tilde w_k$ (equal stakes).
+\item Show $\Sh_{\rm IM}=\frac1{\sqrt n}\sum\tPsi_k\le\Sh_{\rm MV}$, and
+$\Sh_{\rm IM}^2/\Sh_{\rm MV}^2=(\sum\tPsi_k)^2/(n\sum\tPsi_k^2)$ (the ``effective rank'').
+\item What is that ratio when only one of $n$ modes has an edge?
+\end{enumerate}}
+\qbox{C5.3}{IM in one dimension: z-score, then size}{Take $n=m=1$ and the forecast $f=\E[r\mid s]$, with $\sigma_r$ the volatility of $r$ and
+$\sigma_f$ that of $f$.
+\begin{enumerate}
+\item Show mean--variance holds $f/(\gamma\sigma_r^2)$ and that $\sigma_f=|\rho|\sigma_r$.
+\item Show the isotropic rule holds a multiple of $f/(\sigma_r\sigma_f)$, i.e.\ the z-scored
+forecast divided by volatility. What has cancelled out?
+\item The matrix version is $w_{\rm IM}\propto(\Om\#\Om_{\rm expl})^{-1}\E[r\mid s]$ with
+$\Om_{\rm expl}=\Pi\Xi^{-1}\Pi^\T$ and $\Om\#\Phi=\Om^{\hf}(\Om^{\mhf}\Phi\Om^{\mhf})^{\hf}\Om^{\hf}$ the matrix geometric mean (my rewriting of the paper's Eq.~34 with $M^\T=\beta$). Explain in a
+sentence why a geometric mean appears.
+\end{enumerate}}
+\qbox{C5.4}{What flat stakes protect against}{$n=m=2$, $\Om=\Xi=I$. The estimated $\Pi$ is $\diag(0.20,0.05)$; the true one is
+$\diag(0.05,0.20)$ (the strengths of the two modes were swapped).
+\begin{enumerate}
+\item Compute the Sharpe ratios that MV and IM \emph{expect}.
+\item Compute the Sharpe ratios they \emph{realize}.
+\item What kind of estimation error would hurt IM as well?
+\end{enumerate}}
+\qbox{C5.5}{Principal portfolios}{Kelly, Malamud and Pedersen cap the worst-case risk over signals of unit (whitened)
+size: maximize $\Tr(K\tPi)$ subject to $\nop K\le\kappa$.
+\begin{enumerate}
+\item Show that for a fixed signal, the PnL variance is $|K^\T\Xi^{\mhf}s|^2$, so the worst case
+over $|\Xi^{\mhf}s|\le1$ is $\nop K^2$.
+\item Solve the problem with C5.1(c) and show it is IM for $\kappa=\sigma/\sqrt n$.
+\item Explain in one sentence why capping only the \emph{largest} singular value produces
+\emph{all equal} singular values.
+\end{enumerate}}
+\subsection*{C6. Isotropy-Regularized Mean--Variance (IRMV)}
+\addcontentsline{toc}{subsection}{C6. Isotropy-Regularized Mean--Variance (IRMV)}
+\begin{paperbox}\textbf{Read first:} intuition guide \S6, then paper \S4: penalty and participation ratio \S4.1 (Eqs.~44--52), functional and first-order conditions \S4.2 (Eqs.~53--59), special cases \S4.3 (Eqs.~60--62), parameters and regions \S4.4, take-aways \S4.5 and the summary table (Eq.~63). Misprints 9--12. Prerequisites: A8, A10, C5,
+the Rayleigh quotient (weighted averages) in the recap.\end{paperbox}
+\qbox{C6.1}{The penalty is a floor on the number of bets}{Write $L^\T=\frac\sigma{\sqrt n}\Om^{\mhf}T\Xi^{\mhf}$ with singular values $t_i$ of $T$, so variance
+$=\sigma^2\cdot\frac1n\sum t_i^2$. Let $\mathcal A_\eta=\frac1n\nF{TT^\T-\eta I}^2$ and
+$\mathrm{PR}(t)=(\sum t_i^2)^2/(n\sum t_i^4)$.
+\begin{enumerate}
+\item Show $\mathcal A_\eta=\frac1n\sum(t_i^2-\eta)^2$.
+\item At full variance ($\frac1n\sum t_i^2=1$), show $\mathcal A_\eta=1/\mathrm{PR}(t)-\eta(2-\eta)$.
+\item With $\eta=1$, rewrite the constraint $\mathcal A_1\le2\tau$ as a lower bound on $\mathrm{PR}$.
+Interpret $n\,\mathrm{PR}$, and what $\tau=1$ demands.
+\end{enumerate}}
+\qbox{C6.2}{First-order conditions mode by mode}{With multipliers $\gamma,\lambda\ge0$, the Lagrangian is
+$\frac1{\sqrt n}\Tr(T^\T\tPi)-\frac\gamma{2n}\nF T^2-\frac\lambda{4n}\nF{TT^\T-\eta I}^2$.
+\begin{enumerate}
+\item Using A7 and A8, write the stationarity condition.
+\item Try $T=\tB\,\diag(\theta_i)\,\tU_n^\T$ and show it reduces to
+$c_i=\gamma\theta_i+\lambda\theta_i(\theta_i^2-\eta)$, $c_i=\sqrt n\tPsi_i$.
+\item Show this cubic has exactly one positive root, increasing in $c_i$. Interpret
+$\gamma_{\rm eff}(\theta)=\gamma+\lambda(\theta^2-\eta)$.
+\end{enumerate}}
+\qbox{C6.3}{A two-level spectrum}{$n_1$ modes have $c_1$, $n_2=n-n_1$ modes have $c_2<c_1$, $\eta=1$, and both constraints bind.
+\begin{enumerate}
+\item With $a=\theta_1^2-1$, $b=\theta_2^2-1$, write the two binding constraints and solve:
+$\theta_1^2=1+\sqrt{2\tau n_2/n_1}$, $\theta_2^2=1-\sqrt{2\tau n_1/n_2}$.
+\item For $n=10$, $n_1=1$, $\tau=1$: compute $\theta$ and the risk share of the top mode.
+\item Why do $c_1,c_2$ not appear?
+\end{enumerate}}
+\qbox{C6.4}{Is the default active?}{$n=4$ and $\tPsi\propto(4,1,1,1)$. Compute the participation ratio $\tpsi$ of the spectrum and
+the threshold $\tau^+_1=\frac12(1/\tpsi-1)$ above which IRMV equals mean--variance. Does the
+default $\tau=1$ change anything here?}
+\subsection*{C7. The case study: sector trend-following}
+\addcontentsline{toc}{subsection}{C7. The case study: sector trend-following}
+\begin{paperbox}\textbf{Read first:} intuition guide \S7, then paper \S5: set-up \S5.1 (Eqs.~64--67), uniform correlations and the two-mode reduction \S5.2.1--5.2.4, lead--lag \S5.2.5, crash impact \S5.2.6, IRMV as a safeguard \S5.2.7. Misprints 13--16. Prerequisites: C4, C6, B9.\end{paperbox}
+\qbox{C7.1}{Where the predictability comes from}{$r_t=\beta\mu_t+\epsilon_t$, $\mu_t=q\mu_{t-1}+\xi_t$, $\beta=\beta_0\sqrt{1-q^2}$,
+$s_t=\sqrt{1-p^2}\sum_{k\ge1}p^{k-1}r_{t-k}$.
+\begin{enumerate}
+\item Show $\Gamma_j=\E[r_tr_{t-j}^\T]=\beta_0^2q^j\Om_\xi$ for $j\ge1$.
+\item Show $\Pi=d\,\Om_\xi$ with $d=\frac{q\sqrt{1-p^2}}{1-pq}\beta_0^2$. Why must $\Pi$ be proportional to
+the \emph{trend} covariance?
+\end{enumerate}}
+\qbox{C7.2}{Equal correlations}{All matrices are of the form $aI+bJ$; take $\rho_\epsilon=\rho_\xi=\rho$.
+\begin{enumerate}
+\item Show $\tPi$ is a multiple of $I$ (flat spectrum), so MV $=$ IM $=$ IRMV.
+\item Show the exact mean--variance rule is $L\propto\Om_\epsilon^{-1}$ and the lead--lag ratio is
+$x=-n\rho/(1+(n-1)\rho)$. Evaluate for $n=10$, $\rho=0.3$.
+\item Interpret $x$ as a mix of time-series and cross-sectional momentum.
+\end{enumerate}}
+\qbox{C7.3}{Crash exposure and why the sector bet is fragile}{\begin{enumerate}
+\item If all assets fall by $\sigma_\epsilon$, show the loss is $\approx n\sigma_\epsilon\ell_1\bar s$, with
+$\ell_1$ the eigenvalue of $L$ on the market mode.
+\item At equal variance, show $\ell_1(\text{rule})/\ell_1(\mathrm{IM})=\theta_1$ and that
+$\theta_1^2/n$ is also the market mode's risk share.
+\item The market mode's trend-to-noise ratio is proportional to
+$\frac{1+(n-1)\rho_\xi}{1+(n-1)\rho_\epsilon}$. For $n=10$, by how much does the noise variance of
+the market mode grow when $\rho_\epsilon$ goes from $0$ to $0.05$? Why is the conclusion
+``the sector is very predictable'' fragile?
+\end{enumerate}}
+\subsection*{C8. Critical assessment: when is isotropy the right regularizer?}
+\addcontentsline{toc}{subsection}{C8. Critical assessment: when is isotropy the right regularizer?}
+\begin{paperbox}\textbf{Read first:} intuition guide \S8, then this topic is \emph{not in the paper}: it is my assessment of when isotropy is the right regularizer. The paper's own caveats are in \S4.5 and \S6 (final words). Prerequisites: B16--B20, C5.\end{paperbox}
+\qbox{C8.1}{Three uncertainty sets, three spectra}{Maximize the worst case $\min_\Delta\Tr\big(K(\tPi+\Delta)\big)-\frac\gamma2\nF K^2$ with $\Delta$ in a ball
+of radius $\varepsilon$ for (i) the Frobenius norm, (ii) the operator norm, (iii) the
+nuclear norm (sum of singular values). Using
+$\min_\Delta\Tr(K\Delta)=-\varepsilon\nF K$, $-\varepsilon\sum k_i$, $-\varepsilon\max k_i$ respectively:
+\begin{enumerate}
+\item Show the robust stakes on canonical mode $i$ are (i) $\propto\tPsi_i$, (ii) $\propto(\tPsi_i-\varepsilon)_+$,
+(iii) $\min(\tPsi_i/\gamma,\kappa)$ for some cap $\kappa$.
+\item Which kind of error does each describe, and which one leads to IM?
+\end{enumerate}}
+\qbox{C8.2}{How noisy is an estimated $\tPi$?}{$n=m=10$ and $T=2500$ daily observations. With no predictability, the top sample canonical
+correlation is about $(\sqrt n+\sqrt m)/\sqrt T$; a true mode is detectable only if
+$\tPsi>(nm)^{1/4}/\sqrt T$.
+\begin{enumerate}
+\item Compute both numbers and compare with the canonical correlations $0.02$--$0.15$ of the
+trend model.
+\item A simulation (true $\tPi$ with random singular vectors, $n=m=10$, i.i.d.\ noise of size
+$1/\sqrt T$ added, rules built from the noisy matrix) finds that plain MV beats IM out of
+sample unless the true spectrum is flat. Explain why, using C8.1.
+\item Conclude: isotropy insures against what, and what should handle sampling noise?
+\end{enumerate}}
+\qbox{C8.3}{Trading costs fit the framework}{A quadratic cost $\frac c2\E[\Delta w^\T\Lambda\Delta w]$ with $\Delta w=L^\T\Delta s$ and $D=\E[\Delta s\Delta s^\T]$.
+\begin{enumerate}
+\item Show the cost is $\frac c2\Tr(D\,L\Lambda L^\T)$.
+\item If $\Lambda=\Om$, show the objective is the paper's with $\Xi$ replaced by
+$\Xi_c=\Xi+\frac c\gamma D$. Interpret.
+\end{enumerate}}
+\clearpage\section*{Hints}
+\addcontentsline{toc}{section}{Hints}
+{\small
+\par\medskip\noindent\textbf{A6.}\ $A\,A^{-1}$ is constant, so its differential is zero. Keep the order of the factors in the
+product rule. For (c), $\Om^{-1}v_k=v_k/\lambda_k$ and $v_k^\T w=v_k^\T\mu/\lambda_k$.
+\par\medskip\noindent\textbf{A7.}\ Write $df$, then use $\Tr(M)=\Tr(M^\T)$ and $\Tr(MN)=\Tr(NM)$ to move $dL$ to the right
+end of the trace: $df=\Tr(G^\T dL)$ means $\nabla f=G$.
+\par\medskip\noindent\textbf{A8.}\ (a) is the product rule for $T\,T^\T$. (b) $d\Tr(E^2)=\Tr(dE\,E+E\,dE)$. (c) In each of the
+two traces you get, move $dT$ to the right end. (d) If $T$ has rank $n$, then $TT^\T$ is
+invertible; multiply $(TT^\T-\eta I)T=0$ on the right by $T^\T$.
+\par\medskip\noindent\textbf{A9.}\ (a) There is no remainder: $g$ is a polynomial of degree 2. (c) $S$ is constant along the
+ray through $w^\star$; what is its second derivative along that ray?
+\par\medskip\noindent\textbf{A10.}\ (a) A direction orthogonal to $\nabla g$ keeps $g$ constant to first order. (b)
+$\nabla(\mu^\T w)=\mu$ and $\nabla(w^\T\Om w)=2\Om w$. (c) The optimal value is
+$\sigma\sqrt{\mu^\T\Om^{-1}\mu}$.
+\par\medskip\noindent\textbf{A11.}\ (a) $\det(X+dX)=\det X\,\det(I+X^{-1}dX)$, and $\det(I+E)=1+\Tr E+O(\norm E^2)$
+(expand, or use the eigenvalues of $E$). (b) $d\Tr(\Om^{-1}S)=\Tr(d(\Om^{-1})\,S)$.
+\par\medskip\noindent\textbf{A12.}\ Two errors compete: the Taylor remainder, of order $\epsilon$, and rounding in the
+subtraction, of order (machine precision)$/\epsilon$, with machine precision about
+$10^{-16}$.
+\par\medskip\noindent\textbf{B1.}\ (ii) is in the notes. For (iii), Cauchy--Schwarz in the risk inner product gives
+$\mu^\T w\le\sqrt C\sqrt{w^\T\Om w}$, i.e.\ a lower bound on variance for a given return.
+\par\medskip\noindent\textbf{B3.}\ Write $\mu^\T w=\tilde\mu^\T z$ and $w^\T\Om w=|z|^2$, then use the definition of the cosine of
+the angle between two vectors.
+\par\medskip\noindent\textbf{B4.}\ (b) $w^\T r=(\Om^{\hf}w)^\T(\Om^{\mhf}r)$ because $\Om^{\pm\hf}$ are symmetric. (c) Stake each
+uncorrelated unit-risk bet in proportion to its Sharpe ratio and compute mean and variance.
+\par\medskip\noindent\textbf{B5.}\ (a) Put $R=M\,\Om^{\mhf}$ and compute $R^\T R$. (b) The problem is posed on $w$; the whitening
+only changes the coordinates.
+\par\medskip\noindent\textbf{B6.}\ (a) The outward normal of $\{w^\T\Om w=\sigma^2\}$ at $w$ is the gradient of $w^\T\Om w$, i.e.\
+$2\Om w$. (c) The risk-gradient is $\Om^{-1}$ times the Euclidean gradient (Section~1 of the
+recap).
+\par\medskip\noindent\textbf{B8.}\ Each uncorrelated block is sized as (expected return)/(variance). In (c), expand
+$b'\varepsilon'=b'r_1-0.9\,b'r_2$.
+\par\medskip\noindent\textbf{B9.}\ The $2\times2$ block for assets 1--2 inverts as $\frac1{1-\rho^2}\begin{psmallmatrix}1&-\rho\\-\rho&1\end{psmallmatrix}$;
+asset 3 decouples. For (c), regress asset 1 on assets 2 and 3.
+\par\medskip\noindent\textbf{B11.}\ (a) Stationarity: $\Om w=\alpha\one+\beta\mu$. Plug into the two constraints to get a $2\times2$
+linear system for $(\alpha,\beta)$. (b) $w^\T\Om w=w^\T(\alpha\one+\beta\mu)=\alpha+\beta m$.
+\par\medskip\noindent\textbf{B12.}\ Total return: $w^\T r+(1-\one^\T w)r_f$. Subtract $r_f$.
+\par\medskip\noindent\textbf{B13.}\ (b) Multiply the right-hand side by $A+uu^\T$ and use that $u^\T A^{-1}u$ is a scalar.
+\par\medskip\noindent\textbf{B16.}\ (b) The noise volatility does not depend on $\lambda_k$ (session result); the true-edge
+volatility is just $s_k$.
+\par\medskip\noindent\textbf{B17.}\ (a) Take logarithms: $\log w=\log\mu-\log s^2$.
+\par\medskip\noindent\textbf{B18.}\ Expand the quadratic form; the cross term has mean zero, and
+$\E[e^\T\Om^{-1}e]=\Tr(\Om^{-1}\E[ee^\T])$.
+\par\medskip\noindent\textbf{B19.}\ $q=0.4$, $\sqrt q\approx0.632$.
+\par\medskip\noindent\textbf{B20.}\ $(\Om+\kappa I)v_k=(\lambda_k+\kappa)v_k$.
+\par\medskip\noindent\textbf{B21.}\ (a) $\Cov(\epsilon,s)=\Pi-\beta\Xi$. (b) Expand $(\Om-E)^{-1}$ for small $E$.
+\par\medskip\noindent\textbf{B22.}\ (a) $w^\T r=s^\T Lr$ is a scalar; use $\E[x^\T Ay]=\Tr(A\,\E[yx^\T])$. (b) Write
+$s^\T Lr=\sum_{ij}L_{ij}s_ir_j$ and apply the formula to $(s_i,r_j,s_k,r_l)$.
+\par\medskip\noindent\textbf{C1.1.}\ (b) Use B22(b) with $\Om=\Xi=I$ and $\Pi$ replaced by $\tPi$; or Wick's formula directly on
+$(\tilde s_j,\tilde r_i,\tilde s_l,\tilde r_k)$.
+\par\medskip\noindent\textbf{C1.2.}\ (a) Substitute $L=\Xi^{\mhf}K\Om^{\mhf}$ and use cyclicity. (b)
+$\ip{K^\T}{\tPi}-\frac\gamma2\nF{K^\T}^2=-\frac\gamma2\nF{K^\T-\tPi/\gamma}^2+\frac1{2\gamma}\nF{\tPi}^2$.
+\par\medskip\noindent\textbf{C1.3.}\ (b) Write the dropped term as $\Tr(G^2)$ with $G=\tPi K$, then use Cauchy--Schwarz for the
+Frobenius inner product and $\nF{\tPi K}\le\tPsi_1\nF K$.
+\par\medskip\noindent\textbf{C2.1.}\ (a) Solve $Y^{-1}LY^{-\T}=I$. (c) Transform $\Om$, $\Xi$, $\Pi$ and plug into
+$\frac1\gamma\Xi_y^{-1}\Pi_{yy}^\T\Om_y^{-1}$.
+\par\medskip\noindent\textbf{C2.2.}\ $(\Om^{\hf}Y)^\T(\Om^{\hf}Y)=\Om_y=\Om_y^{\hf}\Om_y^{\hf}$, so $\Om^{\hf}Y\,\Om_y^{\mhf}$ is orthogonal (same
+argument as B5). Do the same on the signal side.
+\par\medskip\noindent\textbf{C2.3.}\ (a) Same computation as B5(a).
+\par\medskip\noindent\textbf{C3.1.}\ Column $i$ has squared length $x^\T K^\T Kx$ with $x=R_be_i$, and $x$ can be any unit vector.
+A symmetric matrix whose quadratic form is constant on the unit sphere is a multiple of $I$
+(Rayleigh quotient: all eigenvalues equal).
+\par\medskip\noindent\textbf{C3.2.}\ $\E[ww^\T]=L^\T\Xi L$; conjugate by $\Om^{\hf}$.
+\par\medskip\noindent\textbf{C3.3.}\ $K=\frac\sigma2\one\one^\T$ and $R^\T\one=(\sqrt2,0)$ for the $45^\circ$ rotation
+$R=\frac1{\sqrt2}\begin{psmallmatrix}1&-1\\1&1\end{psmallmatrix}$.
+\par\medskip\noindent\textbf{C4.1.}\ $\tPi\tilde u_k=\tPsi_k\tilde b_k$, so $\tPi\tilde K_k=\tPsi_k\tilde b_k\tilde b_k^\T$.
+\par\medskip\noindent\textbf{C4.2.}\ (a) $K_\star^\T=\tPi/\gamma$; expand in the SVD. (c) Uncorrelated unit bets.
+\par\medskip\noindent\textbf{C4.3.}\ Eigenvalues of $\Pi\Pi^\T$: trace $0.015$, determinant $(0.10\times0.05)^2$.
+\par\medskip\noindent\textbf{C5.1.}\ (a) $\Tr(Q^\T A)=\sum_i\psi_i\,u_i^\T(Q^\T b_i)$ and $|Q^\T b_i|=1$. (c) Same, with $|Xb_i|\le\kappa$.
+\par\medskip\noindent\textbf{C5.2.}\ (a) ``Closest'': minimize $\nF{\tPi-Q}$; C5.1(a). (b) Cauchy--Schwarz between $(\tPsi_k)$
+and $(1,\dots,1)$.
+\par\medskip\noindent\textbf{C5.3.}\ (b) The isotropic rule is $\frac{\sigma}{\sqrt n}\Om^{\mhf}Q\Xi^{\mhf}s$ with $Q=\pm1$ in one dimension.
+\par\medskip\noindent\textbf{C5.4.}\ Realized Sharpe $=\Tr(K\Pi_{\rm true})/\nF K$, with $K$ built from the estimate.
+\par\medskip\noindent\textbf{C5.5.}\ (a) For fixed $s$, $s^\T Lr$ is the PnL of the fixed portfolio $L^\T s$.
+\par\medskip\noindent\textbf{C6.1.}\ (a) Diagonalize $TT^\T$ with the SVD of $T$. (b) Expand the square and use
+$\sum t_i^2=n$.
+\par\medskip\noindent\textbf{C6.2.}\ (c) For $\theta>0$, compare $c/\theta$ (decreasing) with $\gamma+\lambda(\theta^2-\eta)$ (increasing).
+\par\medskip\noindent\textbf{C6.3.}\ Variance: $n_1a+n_2b=0$. Isotropy: $n_1a^2+n_2b^2=2\tau n$.
+\par\medskip\noindent\textbf{C6.4.}\ $\sum x_i^2=19$, $\sum x_i^4=259$.
+\par\medskip\noindent\textbf{C7.1.}\ $\mu_t=q^j\mu_{t-j}+$ terms independent of the past; $\E[\mu\mu^\T]=\Om_\xi/(1-q^2)$.
+\par\medskip\noindent\textbf{C7.2.}\ Everything is a multiple of $\mathcal C=(1-\rho)I+\rho J$, eigenvalues $1+(n-1)\rho$ and $1-\rho$.
+\par\medskip\noindent\textbf{C7.3.}\ (a) $L\one=\ell_1\one$. (b) The rule's eigenvalue is $\frac{\sigma}{\sqrt n}\theta_1(\omega_1\xi_1)^{\mhf}$.
+\par\medskip\noindent\textbf{C8.1.}\ Reduce to singular values with von Neumann's inequality, then solve mode by mode; for
+(iii), fix $\kappa=\max\theta_i$ first.
+\par\medskip\noindent\textbf{C8.2.}\ $\sqrt{10}\approx3.16$, $\sqrt{2500}=50$.
+\par\medskip\noindent\textbf{C8.3.}\ (a) $\E[x^\T Ax]=\Tr(A\Cov x)$.
+}
+\section*{References}
+\addcontentsline{toc}{section}{References}
+{\small\sloppy\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+\item F.~Segonne, \emph{Basis Immunity: Isotropy as a Regularizer for Uncertainty},\\ arXiv:2511.13334 (2025).
+\item P.~Bright, A.~Edelman, S.~G.~Johnson, \emph{Matrix Calculus (for Machine Learning and Beyond)}, arXiv:2501.14787 (2025).
+\item J.~R.~Magnus, H.~Neudecker, \emph{Matrix Differential Calculus with Applications in Statistics and Econometrics}, 3rd ed., Wiley (2019).
+\item S.~Boyd, L.~Vandenberghe, \emph{Convex Optimization}, CUP (2004).
+\item H.~Markowitz, Portfolio selection, \emph{J.~Finance} 7 (1952).
+\item R.~C.~Merton, An analytic derivation of the efficient portfolio frontier, \emph{JFQA} 7 (1972).
+\item G.~V.~G.~Stevens, On the inverse of the covariance matrix in portfolio analysis, \emph{J.~Finance} 53 (1998).
+\item M.~Britten-Jones, The sampling error in estimates of mean-variance efficient portfolio weights, \emph{J.~Finance} 54 (1999).
+\item R.~O.~Michaud, The Markowitz optimization enigma: is ``optimized'' optimal?, \emph{FAJ} 45 (1989).
+\item V.~K.~Chopra, W.~T.~Ziemba, The effect of errors in means, variances, and covariances on optimal portfolio choice, \emph{JPM} 19 (1993).
+\item L.~Laloux, P.~Cizeau, J.-P.~Bouchaud, M.~Potters, Noise dressing of financial correlation matrices, \emph{PRL} 83 (1999).
+\item O.~Ledoit, M.~Wolf, Honey, I shrunk the sample covariance matrix, \emph{JPM} 30 (2004).
+\item R.~Kan, G.~Zhou, Optimal portfolio choice with parameter uncertainty, \emph{JFQA} 42 (2007).
+\item B.~Kelly, S.~Malamud, L.~H.~Pedersen, Principal portfolios (2020).
+\end{itemize}}
+\end{document}
